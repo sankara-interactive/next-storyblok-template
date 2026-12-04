@@ -470,11 +470,11 @@ __metadata:
   linkType: hard
 
 "@formatjs/intl-localematcher@npm:^0.8.1":
-  version: 0.8.13
-  resolution: "@formatjs/intl-localematcher@npm:0.8.13"
+  version: 0.8.14
+  resolution: "@formatjs/intl-localematcher@npm:0.8.14"
   dependencies:
     "@formatjs/fast-memoize": "npm:3.1.7"
-  checksum: 10c0/8b36937837751b71c4957cfbae6f515edc9faf2ae341de0529b444aa8e1cdee19f59dce1c7c8b30f315aff082fd97dc96f27ea4e2cbadafb3c1d34247244e664
+  checksum: 10c0/0d177b8f14c8df68259d7dde0c67b811f7a3d41dd4582e0ba7595c09dafa0fbf209337bdcdf50dcdd0cb9a6c0d749656cb907b2b278698d3aca53b0f2eba8a21
   languageName: node
   linkType: hard
 
@@ -2953,12 +2953,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^22.20.5":
-  version: 22.20.5
-  resolution: "@types/node@npm:22.20.5"
+"@types/node@npm:^22.20.7":
+  version: 22.20.7
+  resolution: "@types/node@npm:22.20.7"
   dependencies:
     undici-types: "npm:~6.21.0"
-  checksum: 10c0/0cf61a89c6a69917ab49f976a6bb11a29e3b348a6ae19f5827ceb91d3ade781faab58dcf3b8fa625f975f5d7536b9166ff94e8250c29272c667164f77c28fa88
+  checksum: 10c0/f8c37287f51bab167d2698cad9ddc0817d42f18daad60a5145b54d83bda14a6916b0cb6528df31b151546140d8982026f587be1efe73f54c7eec2bc92986c05b
   languageName: node
   linkType: hard
 
@@ -2978,12 +2978,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:^19.3.0":
-  version: 19.3.0
-  resolution: "@types/react@npm:19.3.0"
+"@types/react@npm:^19.3.3":
+  version: 19.3.3
+  resolution: "@types/react@npm:19.3.3"
   dependencies:
     csstype: "npm:^3.2.2"
-  checksum: 10c0/fbcabf303f935ca9f36ed2dcf81751cf84744098c5a683c8a62a0fa7edd31714b48d5c46b12fd0014f7f2dfe4d9ec6de428a850748eec719a70294e51029551b
+  checksum: 10c0/b435951e715578f769df747431bcdd95e07b93238008365622b76d46e3ec76235c869d3007b2ea9063c30f05c35dc3baa2d9833bf09c3faf1e548f0e028f79ec
   languageName: node
   linkType: hard
 
@@ -5378,7 +5378,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"icu-minify@npm:^4.15.1, icu-minify@npm:^4.15.2":
+"icu-minify@npm:^4.15.1, icu-minify@npm:^4.15.3":
   version: 4.15.3
   resolution: "icu-minify@npm:4.15.3"
   dependencies:
@@ -6444,9 +6444,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"next-intl@npm:^4.15.3":
-  version: 4.15.3
-  resolution: "next-intl@npm:4.15.3"
+"next-intl@npm:^4.16.2":
+  version: 4.16.2
+  resolution: "next-intl@npm:4.16.2"
   dependencies:
     "@eloqnt/config": "npm:~0.1.2"
     "@eloqnt/extractor": "npm:~0.1.0"
@@ -6456,7 +6456,7 @@ __metadata:
     "@formatjs/intl-localematcher": "npm:^0.8.1"
     "@parcel/watcher": "npm:^2.6.0"
     "@swc/core": "npm:~1.16.0"
-    icu-minify: "npm:^4.15.2"
+    icu-minify: "npm:^4.15.3"
     negotiator: "npm:^1.0.0"
     next-intl-swc-plugin-extractor: "npm:4.15.1"
     use-intl: "npm:^4.15.1"
@@ -6467,7 +6467,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/bc1aac65bf88a5115b5d1bf8f07bebe7b0d6056c782fad2e8667c439dc4da0fe9e945743ead04c7bb43f09645f2afa1a94dcc8b1e8cac8f02c694b89c37cf21a
+  checksum: 10c0/629e4caa7d59809c09315bcab5df1ee4bd56c3d0a02d4b1842a4e14817abacfd9bb84c8dbf6887e2cf03c0b1726ec6fdfb3ce72db0949b89bf53b6a2d1e0928a
   languageName: node
   linkType: hard
 
@@ -6479,14 +6479,14 @@ __metadata:
     "@storyblok/react": "npm:^7.5.2"
     "@t3-oss/env-nextjs": "npm:^0.13.11"
     "@tailwindcss/postcss": "npm:^4.3.5"
-    "@types/node": "npm:^22.20.5"
-    "@types/react": "npm:^19.3.0"
+    "@types/node": "npm:^22.20.7"
+    "@types/react": "npm:^19.3.3"
     "@types/react-dom": "npm:^19.3.0"
     eslint: "npm:^9"
     eslint-config-next: "npm:^16.4.6"
     next: "npm:^16.4.6"
-    next-intl: "npm:^4.15.3"
-    postcss: "npm:^8.5.33"
+    next-intl: "npm:^4.16.2"
+    postcss: "npm:^8.5.34"
     prettier: "npm:3.10.1"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
@@ -6990,14 +6990,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.5.33":
-  version: 8.5.33
-  resolution: "postcss@npm:8.5.33"
+"postcss@npm:^8.5.34":
+  version: 8.5.34
+  resolution: "postcss@npm:8.5.34"
   dependencies:
     nanoid: "npm:^3.3.20"
     picocolors: "npm:^1.1.1"
-    source-map-js: "npm:^1.2.2"
-  checksum: 10c0/8711c5ad32a798813ae52dd51024881915ecc6171030f9cc1d3766d1969da20ade4cf71a645d7e54668cb45cb9622eac938dc1ce91fe1f9a0fa5f0bc8cbaa05a
+    source-map-js: "npm:^1.2.4"
+  checksum: 10c0/8345019777ceeda8c4a9b8c3155840b591ebb63e1b659762f9ea88f897b3d29dd1d0915fca9359704a515b6d49c3a0761ec77a13d469090979c3b405699960d0
   languageName: node
   linkType: hard
 
@@ -7905,10 +7905,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"source-map-js@npm:^1.2.2":
-  version: 1.2.4
-  resolution: "source-map-js@npm:1.2.4"
-  checksum: 10c0/b0fb346b142e89a19fa3299a259d8c0dc66626321634c30df260b2e8a1d4c1e219a6a28e8d10617cc54e7816d94eff5c4edd96e208172e93efc2c6fd75b111c6
+"source-map-js@npm:^1.2.4":
+  version: 1.3.0
+  resolution: "source-map-js@npm:1.3.0"
+  checksum: 10c0/c74634dba914a96d6da21a7adb0a9830f5c42d23e9f63ab7d07d13c1668ea152544ae5ea84de0b111e8c7f1830beb6293587c5649c7e896cb06743b23aba4545
   languageName: node
   linkType: hard
 
