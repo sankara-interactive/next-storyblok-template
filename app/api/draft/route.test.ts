@@ -5,10 +5,10 @@ const { get, enable, redirect } = vi.hoisted(() => ({
   enable: vi.fn(),
   redirect: vi.fn(),
 }))
-vi.mock('storyblok-js-client', () => ({
-  default: class {
-    get = get
-  },
+vi.mock('@storyblok/api-client', () => ({
+  createApiClient: vi.fn(() => ({
+    stories: { get },
+  })),
 }))
 vi.mock('next/headers', () => ({ draftMode: async () => ({ enable, isEnabled: false }) }))
 vi.mock('next/navigation', async importOriginal => ({
@@ -30,7 +30,7 @@ describe('/api/draft', () => {
   })
 
   it('answers 401 for a slug Storyblok does not know', async () => {
-    get.mockRejectedValue({ status: 404 })
+    get.mockResolvedValue({ data: null, error: { status: 404 } })
     expect((await call('secret=test-secret&slug=missing'))?.status).toBe(401)
     expect(enable).not.toHaveBeenCalled()
   })

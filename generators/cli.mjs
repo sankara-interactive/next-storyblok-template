@@ -77,8 +77,8 @@ const generateContent = componentSchema => {
         case 'link':
           return `{hasLink(${f}) && <SbLink link={${f}}>{/* label */}</SbLink>}`
         case 'bloks':
-          return `{${f}?.map(nestedBlok => (
-            <StoryblokServerComponent blok={nestedBlok} key={nestedBlok._uid} />
+          return `{${f}?.map(nestedBlock => (
+            <StoryblokBlock blok={nestedBlock} key={nestedBlock._uid} />
           ))}`
         case 'tab':
         case 'section':
@@ -110,7 +110,7 @@ schema.forEach(componentSchema => {
   }
 
   const imports = [
-    `import { SbBlokData, ${fieldTypes.has('bloks') ? 'StoryblokServerComponent, ' : ''}storyblokEditable } from '@storyblok/react/rsc'`,
+    `import { ${fieldTypes.has('bloks') ? 'StoryblokBlock, ' : ''}storyblokEditable } from '@storyblok/react'`,
     `import { ${componentName}Storyblok } from '@storyblok-component-types'`,
     hasImage && `import Image from 'next/image'`,
     fieldTypes.has('richtext') &&
@@ -123,7 +123,7 @@ schema.forEach(componentSchema => {
 
 export default function ${componentName}({ blok }: { blok: ${componentName}Storyblok }) {
   return (
-    <section {...storyblokEditable(blok as unknown as SbBlokData)}>
+    <section {...storyblokEditable(blok)}>
       <div>
         ${generateContent(componentSchema).join('\n        ')}
       </div>

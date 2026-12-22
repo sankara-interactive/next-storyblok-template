@@ -1,4 +1,4 @@
-import { StoryblokStory } from '@storyblok/react/rsc'
+import { StoryblokPreview } from '@storyblok/react/rsc'
 import { Metadata } from 'next'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import Logo from '@/components/layout/Logo'
@@ -11,6 +11,8 @@ import { isDataRoute } from '@/lib/storyblok-routes'
 import { routing } from '@/i18n/routing'
 import { setRequestLocale } from 'next-intl/server'
 import { PageStoryblok } from '@storyblok-component-types'
+import { StoryblokBlock } from '@/lib/storyblok'
+import { LivePreviewStory } from '@storyblok/react'
 
 export type ContentType = PageStoryblok
 
@@ -64,7 +66,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   }
 }
 
-export default async function Home(props: Props) {
+export default async function CatchAllPage(props: Props) {
+  async function renderContent(story: LivePreviewStory) {
+    'use server'
+
+    return story.content ? <StoryblokBlock block={story.content} /> : null
+  }
+
   const { locale, slug: segments } = await props.params
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) notFound()
   setRequestLocale(locale)
@@ -91,7 +99,7 @@ export default async function Home(props: Props) {
           <Logo />
         </div>
       </nav>
-      <StoryblokStory story={story} />
+      <StoryblokPreview story={story} renderContent={renderContent} />
       <footer className="p-4">Your Footer</footer>
     </>
   )

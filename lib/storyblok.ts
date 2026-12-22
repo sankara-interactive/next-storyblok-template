@@ -1,4 +1,3 @@
-import { apiPlugin, storyblokInit } from '@storyblok/react/rsc'
 import { env } from './env'
 import page from '@/components/content_types/Page'
 import faq_item from '@/components/nestables/FaqItem'
@@ -7,6 +6,13 @@ import gallery_section from '@/components/nestables/GallerySection'
 import hero_section from '@/components/nestables/HeroSection'
 import privacy_bee from '@/components/nestables/PrivacyBee'
 import text_section from '@/components/nestables/TextSection'
+import { createApiClient } from '@storyblok/api-client'
+import { defineStoryblokBlocks, type DefineStoryblokBlocksOptions } from '@storyblok/react'
+
+export const apiClient = createApiClient({
+  accessToken: env.NEXT_PUBLIC_STORYBLOK_TOKEN,
+  region: 'eu',
+})
 
 export const components = {
   page,
@@ -16,11 +22,8 @@ export const components = {
   hero_section,
   privacy_bee,
   text_section,
-}
+} satisfies DefineStoryblokBlocksOptions['components']
 
-export const getStoryblokApi = storyblokInit({
-  accessToken: env.NEXT_PUBLIC_STORYBLOK_TOKEN,
-  use: [apiPlugin],
-  apiOptions: { rateLimit: 4, maxRetries: 10 },
+export const { StoryblokBlock } = defineStoryblokBlocks(() => ({
   components,
-})
+}))

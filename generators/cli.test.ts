@@ -41,12 +41,12 @@ test('scaffold CLI generates a stub covering all field types', () => {
     // imports appear only when the matching field type exists
     expect(src).not.toContain('@sankara-ui/core')
     expect(src).toContain("import Image from 'next/image'")
-    expect(src).toContain('StoryblokServerComponent')
+    expect(src).toContain('StoryblokBlock')
     expect(src).toContain('{hasLink(blok.link) && <SbLink link={blok.link}>')
     // the package stylesheet's richtext class on the SDK wrapper, no extra container
     expect(src).toContain('<RichTextRenderer text={blok.text} className="sankara-richtext" />')
     expect(src).not.toContain('className="richtext"')
-    expect(src).toContain('storyblokEditable(blok as unknown as SbBlokData)')
+    expect(src).toContain('storyblokEditable(blok)')
     // UI/plugin fields are skipped entirely
     expect(src).not.toContain('tab-x')
     expect(src).not.toContain('blok.seo')

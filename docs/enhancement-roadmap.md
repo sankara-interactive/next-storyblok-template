@@ -303,8 +303,6 @@ Tasks:
 - [ ] Add security headers and a CSP compatible with preview and integrations.
 - [ ] Add vendor-neutral logging and error-reporting hooks.
 - [ ] Add release notes, semantic versioning, and template update automation.
-- [ ] Declare `storyblok-js-client` explicitly — three files import it while
-      relying on it staying a transitive dependency of `@storyblok/react`.
 
 Exit criteria:
 

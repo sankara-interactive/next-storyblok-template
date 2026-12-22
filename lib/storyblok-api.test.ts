@@ -13,10 +13,11 @@ const { get, draftMode } = vi.hoisted(() => ({
 }))
 
 vi.mock('next/headers', () => ({ draftMode }))
-vi.mock('storyblok-js-client', () => ({
-  default: class {
-    get = get
-  },
+vi.mock('@storyblok/api-client', () => ({
+  createApiClient: vi.fn(() => ({
+    stories: { get },
+    links: { list: vi.fn() },
+  })),
 }))
 
 describe('resolveVersion', () => {

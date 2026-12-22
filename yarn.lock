@@ -1927,6 +1927,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@storyblok/api-client@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "@storyblok/api-client@npm:1.1.0"
+  dependencies:
+    "@storyblok/region-helper": "npm:^1.7.0"
+    ky: "npm:^1.14.3"
+  checksum: 10c0/dac0dc54d573e73ab707c58a8c3f1b122efcb4651f0f74c695d1916318529c1172a6cc9ece6c6ac4258eea193d7f6dc2c098d51b1ff130d0bd8a4169c3a244cd
+  languageName: node
+  linkType: hard
+
 "@storyblok/js@npm:6.3.1":
   version: 6.3.1
   resolution: "@storyblok/js@npm:6.3.1"
@@ -1938,14 +1948,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storyblok/js@npm:^6.5.0":
-  version: 6.5.0
-  resolution: "@storyblok/js@npm:6.5.0"
+"@storyblok/live-preview@npm:^0.12.0":
+  version: 0.12.0
+  resolution: "@storyblok/live-preview@npm:0.12.0"
   dependencies:
-    "@storyblok/preview-bridge": "npm:^2.6.0"
-    "@storyblok/richtext": "npm:^5.5.0"
-    storyblok-js-client: "npm:^7.9.0"
-  checksum: 10c0/5c9247bd850487db3b019e0e727d131edc7d77a3bbe1fe4523bc0da5760c24fce893fa8947ac3a4ae5c2d9be469bd11d762f4bbc231b330e718a14ffb50fcf09
+    "@storyblok/preview-bridge": "npm:^2.12.0"
+    morphdom: "npm:^2.7.8"
+  checksum: 10c0/94feb5c41f1dcba897f7ae84f87e85517849198f8074d5c936a1de197791570f46da838eaf93be55c58a9526bf5dca70876595fdf224d5ff546803ee749119fd
   languageName: node
   linkType: hard
 
@@ -1968,29 +1977,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storyblok/preview-bridge@npm:^2.6.0":
-  version: 2.10.0
-  resolution: "@storyblok/preview-bridge@npm:2.10.0"
+"@storyblok/preview-bridge@npm:^2.12.0":
+  version: 2.13.0
+  resolution: "@storyblok/preview-bridge@npm:2.13.0"
   dependencies:
-    pure-parse: "npm:^0.0.0-beta.7"
-  checksum: 10c0/8a891f0f8285d5bf6be1f12e1f0d7e0b823c23e71386156a904de9d46de2b21a3872447326ed596d9fe7092684fbb3e2776466c42bb4a63d6673aa80d0130502
+    pure-parse: "npm:^1.0.3"
+  checksum: 10c0/79a2422c843955b5db55aba2f5cb799de3ded7ffab25e60422b44945310c75a41a9a7ff1cdf97d5083af7650df7ce3e202292107fbe0425463cf548f7395f632
   languageName: node
   linkType: hard
 
-"@storyblok/react@npm:^7.5.2":
-  version: 7.5.2
-  resolution: "@storyblok/react@npm:7.5.2"
+"@storyblok/react@npm:^8.1.1":
+  version: 8.1.1
+  resolution: "@storyblok/react@npm:8.1.1"
   dependencies:
-    "@storyblok/js": "npm:^6.5.0"
+    "@storyblok/live-preview": "npm:^0.12.0"
     "@storyblok/richtext": "npm:^5.5.2"
   peerDependencies:
-    next: ^13 || ^14 || ^15 || ^16
-    react: ^17 || ^18 || ^19
-    react-dom: ^17 || ^18 || ^19
-  peerDependenciesMeta:
-    next:
-      optional: true
-  checksum: 10c0/184edef8e966064bfa2b187f389a2d95de971fa899a386d756e68bba61e87f5cfdd7da2044e4a420244a7a43a59deb0898188cfa0d679fc478ba0a71a3f36905
+    react: ^18 || ^19
+    react-dom: ^18 || ^19
+  checksum: 10c0/74fa2969b84cac79c82cf81d38ca2a8407832accc540f97e1ec4cdd97988ad80ff0ebf94b61311b1f5aa0495d721ab8ff46cfd072225236eb182fba6239f89ab
   languageName: node
   linkType: hard
 
@@ -1998,6 +2003,13 @@ __metadata:
   version: 1.5.0
   resolution: "@storyblok/region-helper@npm:1.5.0"
   checksum: 10c0/5e0124b4a4d4d92b5ca98947134077d18d2fb9867a281defde71232870f2cf7849b34313c6978346a3908b6d35fa70ee778a5d6ce3f3337cd5b4d681fbdd2097
+  languageName: node
+  linkType: hard
+
+"@storyblok/region-helper@npm:^1.7.0":
+  version: 1.7.0
+  resolution: "@storyblok/region-helper@npm:1.7.0"
+  checksum: 10c0/f49047acd987d3a236966da98c5cd95432d0990d6889d1f5173eba71e38c240c1d4320fe77e30fabe5e72648cf2e120a910ac7daaf6b08d3e06455390d3f2023
   languageName: node
   linkType: hard
 
@@ -2038,7 +2050,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storyblok/richtext@npm:^5.5.0, @storyblok/richtext@npm:^5.5.2":
+"@storyblok/richtext@npm:^5.5.2":
   version: 5.5.2
   resolution: "@storyblok/richtext@npm:5.5.2"
   dependencies:
@@ -6447,6 +6459,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"morphdom@npm:^2.7.8":
+  version: 2.7.8
+  resolution: "morphdom@npm:2.7.8"
+  checksum: 10c0/e1a1c370a05936308916b56cb95df05f7104fc292b1e8a575c0fa2ee792a773c2556ca5216ebf2f1b0de7e54e6693599a0adacb72be6a483ebbf3be36cfd9b8b
+  languageName: node
+  linkType: hard
+
 "ms@npm:2.1.2":
   version: 2.1.2
   resolution: "ms@npm:2.1.2"
@@ -6548,7 +6567,8 @@ __metadata:
   resolution: "next-storyblok@workspace:."
   dependencies:
     "@sankara-ui/core": "npm:^0.10.0"
-    "@storyblok/react": "npm:^7.5.2"
+    "@storyblok/api-client": "npm:^1.1.0"
+    "@storyblok/react": "npm:^8.1.1"
     "@t3-oss/env-nextjs": "npm:^0.13.11"
     "@tailwindcss/postcss": "npm:^4.3.5"
     "@types/node": "npm:^22.20.7"
@@ -6563,7 +6583,6 @@ __metadata:
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     storyblok: "npm:^4.21.2"
-    storyblok-js-client: "npm:^7.9.1"
     tailwindcss: "npm:^4.3.5"
     typescript: "npm:6.0.3"
     vite: "npm:^8.4.5"
@@ -7382,6 +7401,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"pure-parse@npm:^1.0.3":
+  version: 1.1.0
+  resolution: "pure-parse@npm:1.1.0"
+  checksum: 10c0/3597e0fb672956c54f1bbf04ef3bf4f6bf72d467a1700ec71e86e48a8e37aed2d502914c035d7ab1fe4489a12b38a3eeafa8086dcc28930f35dd35ad918faf12
+  languageName: node
+  linkType: hard
+
 "queue-microtask@npm:^1.2.2":
   version: 1.2.3
   resolution: "queue-microtask@npm:1.2.3"
@@ -8048,13 +8074,6 @@ __metadata:
   version: 7.7.3
   resolution: "storyblok-js-client@npm:7.7.3"
   checksum: 10c0/9dfb254ed8c64a5b63dae8f8e83ffc0b3be95ab727e4aa1d31f55cb49c1d712d03db0555155b1ef77e844a56f2bb76283f4eba714cec4040015d8af88cf83d8b
-  languageName: node
-  linkType: hard
-
-"storyblok-js-client@npm:^7.9.0, storyblok-js-client@npm:^7.9.1":
-  version: 7.9.1
-  resolution: "storyblok-js-client@npm:7.9.1"
-  checksum: 10c0/2a5554f2fa996c129bb233aa2599efb0bfeed3b0a8bb7008ef41b21ec30207c4dc2adb1e3d227bcf8ef99c864af17f1c13a01aa238fd5d5d8abf27c8cc285fbb
   languageName: node
   linkType: hard
 

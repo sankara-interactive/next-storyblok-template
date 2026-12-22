@@ -1,17 +1,18 @@
 import { FaqSectionStoryblok } from '@storyblok-component-types'
-import { SbBlokData, storyblokEditable, StoryblokServerComponent } from '@storyblok/react/rsc'
+import { storyblokEditable } from '@storyblok/react'
+import FaqItem from '@/components/nestables/FaqItem'
 
-export default function FaqSection({ blok }: { blok: FaqSectionStoryblok }) {
+export default function FaqSection({ block }: { block: FaqSectionStoryblok }) {
   return (
     <section
       className="container mx-auto px-4 py-12"
       itemScope
       itemType="https://schema.org/FAQPage"
-      {...storyblokEditable(blok as unknown as SbBlokData)}
+      {...storyblokEditable(block)}
     >
-      {blok.headline && <h2 className="mb-4">{blok.headline}</h2>}
-      {blok.items?.map(item => (
-        <StoryblokServerComponent blok={item} key={item._uid} groupName={`faq-${blok._uid}`} />
+      {block.headline && <h2 className="mb-4">{block.headline}</h2>}
+      {block.items?.map(item => (
+        <FaqItem block={item} key={item._uid} groupName={`faq-${block._uid}`} />
       ))}
     </section>
   )

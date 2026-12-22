@@ -1,4 +1,4 @@
-import StoryblokClient from 'storyblok-js-client'
+import { createApiClient } from '@storyblok/api-client'
 import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
 
@@ -17,27 +17,36 @@ if (!space || !managementToken || !previewToken) {
 async function allAssets() {
   const assets = []
   for (let page = 1; ; page++) {
-    const storyblokManagement = new StoryblokClient({ oauthToken: managementToken })
-    const { data } = await storyblokManagement.get(`/spaces/${space}/assets`, {
-      per_page: 100,
-      page,
-    })
+    const response = await fetch(
+      `https://api.storyblok.com/v1/spaces/${space}/assets?per_page=100&page=${page}`,
+      { headers: { Authorization: managementToken } }
+    )
+    if (!response.ok) {
+      throw new Error(`Failed to fetch assets: ${response.status} ${response.statusText}`)
+    }
+    const data = await response.json()
     assets.push(...data.assets)
     if (data.assets.length < 100) return assets
     await new Promise(resolve => setTimeout(resolve, 400))
   }
 }
 
+const storyblok = createApiClient({
+  accessToken: previewToken,
+  region: 'eu',
+})
+
 async function storyCorpus(version) {
   const chunks = []
   for (let page = 1; ; page++) {
-    const storyblok = new StoryblokClient({ accessToken: previewToken })
-    const { data } = await storyblok.get('/cdn/stories', {
-      token: previewToken,
-      version,
-      per_page: 25,
-      page,
+    const { data, error } = await storyblok.stories.list({
+      query: {
+        version,
+        per_page: 25,
+        page,
+      },
     })
+    if (error || !data) throw error || new Error('Failed to fetch stories')
     chunks.push(JSON.stringify(data))
     if (data.stories.length < 25) return chunks.join('')
     await new Promise(resolve => setTimeout(resolve, 400))
@@ -61,8 +70,6 @@ const unused = assets.filter(
   asset => asset.filename && !corpus.includes(referenceKey(asset.filename))
 )
 
-const storyblokManagement = new StoryblokClient({ oauthToken: managementToken })
-
 for (const asset of unused) {
   console.log(`${asset.id} ${asset.created_at} ${asset.filename}`)
 }
@@ -84,7 +91,16 @@ if (answer !== 'yes') {
 
 for (const asset of unused) {
   try {
-    await storyblokManagement.delete(`/spaces/${space}/assets/${asset.id}`)
+    const response = await fetch(
+      `https://api.storyblok.com/v1/spaces/${space}/assets/${asset.id}`,
+      {
+        method: 'DELETE',
+        headers: { Authorization: managementToken },
+      }
+    )
+    if (!response.ok) {
+      throw new Error(`Failed to delete asset: ${response.status} ${response.statusText}`)
+    }
     console.log(`Deleted asset ${asset.id}`)
   } catch (error) {
     console.error(`Error deleting asset ${asset.id}:`, error)

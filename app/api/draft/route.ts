@@ -1,11 +1,11 @@
 import { draftMode } from 'next/headers'
 import { redirect } from 'next/navigation'
-import StoryblokClient from 'storyblok-js-client'
 import { DEFAULT_LOCALE } from '@/lib/config'
 import { env } from '@/lib/env'
 import { localePath } from '@/lib/locale'
 import { isStoryblokNotFound } from '@/lib/storyblok-api'
 import { isDataRoute } from '@/lib/storyblok-routes'
+import { apiClient } from '@/lib/storyblok'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -16,23 +16,20 @@ export async function GET(request: Request) {
     return new Response('Invalid token', { status: 401 })
   }
 
-  const storyblok = new StoryblokClient({
-    accessToken: env.STORYBLOK_PREVIEW_TOKEN,
-  })
-  let fullSlug: string
-  try {
-    const { data } = await storyblok.get(`cdn/stories/${slug}`, {
+  const { data, error } = await apiClient.stories.get(slug, {
+    query: {
       version: 'draft',
       excluding_fields: 'body',
-    })
-    fullSlug = data.story.full_slug
-  } catch (error) {
+    },
+  })
+
+  if (error || !data) {
     // The client rejects on 404 rather than returning an empty story.
     if (isStoryblokNotFound(error)) return new Response('Invalid slug', { status: 401 })
     throw error
   }
 
-  if (isDataRoute(fullSlug)) {
+  if (isDataRoute(data.story.full_slug)) {
     return new Response('Not previewable as a page', { status: 400 })
   }
 
@@ -45,5 +42,5 @@ export async function GET(request: Request) {
     if (key.startsWith('_storyblok')) bridge.append(key, value)
   }
   const qs = bridge.toString()
-  redirect(`${localePath(DEFAULT_LOCALE, fullSlug)}${qs ? `?${qs}` : ''}`)
+  redirect(`${localePath(DEFAULT_LOCALE, data.story.full_slug)}${qs ? `?${qs}` : ''}`)
 }
