@@ -10,23 +10,26 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
-    "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["./*"],
-      "@storyblok-component-types": ["./.storyblok/types/294223376817452/storyblok-components"]
+      "@/*": [
+        "./*"
+      ],
+      "@storyblok-component-types": [
+        "./.storyblok/types/294223376817452/storyblok-components"
+      ]
     },
     "plugins": [
       {
         "name": "next"
       }
-    ]
+    ],
+    "esModuleInterop": true
   },
   "include": [
     "next-env.d.ts",
