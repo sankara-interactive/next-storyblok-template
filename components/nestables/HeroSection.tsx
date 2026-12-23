@@ -1,11 +1,13 @@
-import { HeroSectionStoryblok } from '@storyblok-component-types'
+import type { BlockStoryblok } from '@storyblok-schema-types'
 import { storyblokEditable } from '@storyblok/react'
 import Image from 'next/image'
 import { RichTextRenderer } from '@/components/helpers/RichTextRenderer'
 import { SbLink } from '@/components/helpers/SbLink'
 import { hasLink } from '@/lib/getHref'
 
-export default function HeroSection({ block }: { block: HeroSectionStoryblok }) {
+export default function HeroSection({ block }: { block: BlockStoryblok<'hero_section'> }) {
+  const linkStory = block.link?.linktype === 'story' ? block.link : undefined
+  console.log(linkStory)
   return (
     <section className="container mx-auto px-4 py-16" {...storyblokEditable(block)}>
       {block.eyebrow && <p className="mb-2 text-sm tracking-wide uppercase">{block.eyebrow}</p>}

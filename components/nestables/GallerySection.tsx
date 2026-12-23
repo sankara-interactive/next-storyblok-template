@@ -1,8 +1,8 @@
-import { GallerySectionStoryblok } from '@storyblok-component-types'
+import type { BlockStoryblok } from '@storyblok-schema-types'
 import { storyblokEditable } from '@storyblok/react'
 import { GalleryCarousel } from './GallerySection.client'
 
-export default function GallerySection({ block }: { block: GallerySectionStoryblok }) {
+export default function GallerySection({ block }: { block: BlockStoryblok<'gallery_section'> }) {
   /* Adapter boundary: CMS assets become plain serialisable props before the
      client component — no Storyblok types cross into the UI layer */
   const images = (block.images ?? [])

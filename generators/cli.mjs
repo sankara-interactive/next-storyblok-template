@@ -111,7 +111,7 @@ schema.forEach(componentSchema => {
 
   const imports = [
     `import { ${fieldTypes.has('bloks') ? 'StoryblokBlock, ' : ''}storyblokEditable } from '@storyblok/react'`,
-    `import { ${componentName}Storyblok } from '@storyblok-component-types'`,
+    `import { ${componentName}Storyblok } from '@storyblok-schema-types'`,
     hasImage && `import Image from 'next/image'`,
     fieldTypes.has('richtext') &&
       `import { RichTextRenderer } from '@/components/helpers/RichTextRenderer'`,

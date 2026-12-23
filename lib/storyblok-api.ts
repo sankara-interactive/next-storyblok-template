@@ -27,6 +27,7 @@ export function resolveLanguage(locale?: string): string | undefined {
 const previewClient = createApiClient({
   accessToken: env.STORYBLOK_PREVIEW_TOKEN,
   region: 'eu',
+  inlineLinks: true,
   rateLimit: 3,
   retry: {
     limit: 10,

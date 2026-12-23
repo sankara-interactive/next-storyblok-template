@@ -1,4 +1,4 @@
-import { FaqItemStoryblok } from '@storyblok-component-types'
+import type { BlockStoryblok } from '@storyblok-schema-types'
 import { storyblokEditable } from '@storyblok/react'
 import { Disclosure } from '@sankara-ui/core'
 import { RichTextRenderer } from '@/components/helpers/RichTextRenderer'
@@ -7,7 +7,7 @@ export default function FaqItem({
   block,
   groupName,
 }: {
-  block: FaqItemStoryblok
+  block: BlockStoryblok<'faq_item'>
   /* `<details name>` groups document-wide, so the parent section scopes it by its own _uid */
   groupName?: string
 }) {

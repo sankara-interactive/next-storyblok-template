@@ -10,7 +10,7 @@ import { routableSlugs } from '@/lib/sitemap'
 import { isDataRoute } from '@/lib/storyblok-routes'
 import { routing } from '@/i18n/routing'
 import { setRequestLocale } from 'next-intl/server'
-import { PageStoryblok } from '@storyblok-component-types'
+import { PageStoryblok } from '@storyblok-schema-types'
 import { StoryblokBlock } from '@/lib/storyblok'
 import { LivePreviewStory } from '@storyblok/react'
 

@@ -20,8 +20,8 @@
       "@/*": [
         "./*"
       ],
-      "@storyblok-component-types": [
-        "./.storyblok/types/294223376817452/storyblok-components"
+      "@storyblok-schema-types": [
+        "./.storyblok/types/294223376817452/storyblok-schema"
       ]
     },
     "plugins": [

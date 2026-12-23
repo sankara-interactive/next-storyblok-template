@@ -1,4 +1,4 @@
-import { TextSectionStoryblok } from '@storyblok-component-types'
+import { TextSectionStoryblok } from '@storyblok-schema-types'
 import { storyblokEditable } from '@storyblok/react'
 import { RichTextRenderer } from '@/components/helpers/RichTextRenderer'
 import { SbLink } from '@/components/helpers/SbLink'

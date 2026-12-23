@@ -43,7 +43,7 @@ the site's intent and adopting the template's mechanism:
 - `lib/getHref.ts` — the site routes through `pathFromSlug`.
 - `lib/storyblok.ts` — the component registry; keep both sides' entries.
 - Section components the site restyled (`TextSection`, …), `package.json`.
-- `tsconfig.json` — the `@storyblok-component-types` path names a space id;
+- `tsconfig.json` — the `@storyblok-schema-types` path names a space id;
   keep the site's.
 
 After merging, drop the template's demo content the site does not use: the

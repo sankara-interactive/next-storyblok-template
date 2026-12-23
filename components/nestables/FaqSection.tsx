@@ -1,8 +1,8 @@
-import { FaqSectionStoryblok } from '@storyblok-component-types'
+import type { BlockStoryblok } from '@storyblok-schema-types'
 import { storyblokEditable } from '@storyblok/react'
 import FaqItem from '@/components/nestables/FaqItem'
 
-export default function FaqSection({ block }: { block: FaqSectionStoryblok }) {
+export default function FaqSection({ block }: { block: BlockStoryblok<'faq_section'> }) {
   return (
     <section
       className="container mx-auto px-4 py-12"

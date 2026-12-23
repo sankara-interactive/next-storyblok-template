@@ -295,7 +295,7 @@ Use these field names consistently across bloks:
 
 What still carries the template's identity after cloning:
 
-- `tsconfig.json` — the `@storyblok-component-types` path holds the template's
+- `tsconfig.json` — the `@storyblok-schema-types` path holds the template's
   space id. Point it at your space after the first `yarn sync`, then delete
   `.storyblok/components/294223376817452/` and `.storyblok/types/294223376817452/`.
 - `lib/config.ts` — `LOCALES` and `DEFAULT_LOCALE`; add a `messages/<locale>.json`

@@ -31,7 +31,7 @@ async function allAssets() {
   }
 }
 
-const storyblok = createApiClient({
+const apiClient = createApiClient({
   accessToken: previewToken,
   region: 'eu',
 })
@@ -39,7 +39,7 @@ const storyblok = createApiClient({
 async function storyCorpus(version) {
   const chunks = []
   for (let page = 1; ; page++) {
-    const { data, error } = await storyblok.stories.list({
+    const { data, error } = await apiClient.stories.list({
       query: {
         version,
         per_page: 25,

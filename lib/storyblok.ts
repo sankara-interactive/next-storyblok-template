@@ -12,6 +12,7 @@ import { defineStoryblokBlocks, type DefineStoryblokBlocksOptions } from '@story
 export const apiClient = createApiClient({
   accessToken: env.NEXT_PUBLIC_STORYBLOK_TOKEN,
   region: 'eu',
+  inlineLinks: true
 })
 
 export const components = {

@@ -7,8 +7,6 @@ export default defineConfig({
     types: {
       generate: {
         typeSuffix: 'Storyblok',
-        strict: true,
-        customFieldsParser: './lib/customFieldTypesParser.mjs',
       },
     },
   },

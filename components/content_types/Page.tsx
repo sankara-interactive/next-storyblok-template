@@ -1,5 +1,5 @@
 import { storyblokEditable } from '@storyblok/react'
-import { PageStoryblok } from '@storyblok-component-types'
+import { PageStoryblok } from '@storyblok-schema-types'
 import { StoryblokBlock } from '@/lib/storyblok'
 
 export default function Page({ block }: { block: PageStoryblok }) {
