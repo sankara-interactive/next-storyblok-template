@@ -4,18 +4,13 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { stripVTControlCharacters } from 'node:util'
 
 const SPACE_ID_PATTERN = /^\d+$/
 const SUCCESS = 'SUCCESS'
-const MANUAL_STEP_REMINDER =
-  'One manual step remains: delete the Storyblok starter bloks\n' +
-  '(feature, grid, teaser) in the UI — `components push` cannot delete.'
 const STORYBLOK_ROOT = path.join(process.cwd(), '.storyblok')
 const BASELINE_STORIES_DIR = path.join(STORYBLOK_ROOT, 'stories/baseline')
-const BASELINE_COMPONENTS_FILE = path.join(
-  STORYBLOK_ROOT,
-  'components/baseline/components.baseline.json'
-)
+const SCHEMA_ENTRY = '.storyblok/schema/schema.ts'
 
 /** Never falls back to STORYBLOK_SPACE_ID: that points at a live space. */
 export function parseArgs(argv) {
@@ -40,10 +35,9 @@ function reportsDirFor(basePath, space) {
 }
 
 /**
- * The Storyblok CLI never sets a non-zero exit code, so success is read from the
- * `status` of the report it writes. Returns the newest matching report, or null.
+ * Returns the newest matching report, or null.
  * @param {string} dir
- * @param {string} commandSuffix e.g. "stories-pull", "components-push"
+ * @param {string} commandSuffix e.g. "stories-pull", "schema-push"
  */
 export function readLatestReport(dir, commandSuffix) {
   const [latest] = matchingReports(dir, commandSuffix)
@@ -123,13 +117,16 @@ export function requireFreshReport(dir, commandSuffix, beforeRunId) {
 }
 
 function spawnStoryblok(args) {
-  spawnSync('yarn', ['storyblok', ...args], { stdio: 'inherit', encoding: 'utf8' })
+  return spawnSync('yarn', ['storyblok', ...args], { stdio: 'inherit', encoding: 'utf8' })
 }
 
-function run(args, commandSuffix, space) {
+function run(args, commandSuffix, space, requireZeroExit = false) {
   const dir = reportsDirFor(STORYBLOK_ROOT, space)
   const beforeRunId = latestRunId(dir, commandSuffix)
-  spawnStoryblok(args)
+  const result = spawnStoryblok(args)
+  if (requireZeroExit && result.status !== 0) {
+    throw new Error(`\`storyblok ${commandSuffix.replace(/-/g, ' ')}\` failed.`)
+  }
   return requireFreshReport(dir, commandSuffix, beforeRunId)
 }
 
@@ -138,17 +135,13 @@ function defaultCheckSession() {
 }
 
 /**
- * A personal access token 403s on /internal_tags, which components push calls.
  * @param {{ checkSession?: () => { status: number | null, stdout?: string, stderr?: string } }} [options]
  */
 export function requireSession({ checkSession = defaultCheckSession } = {}) {
   const result = checkSession()
   if (result.status !== 0 || !/logged in/i.test(`${result.stdout ?? ''}${result.stderr ?? ''}`)) {
     console.error(
-      'No Storyblok CLI session.\n' +
-        'Run `storyblok login -r eu` and choose "With email".\n' +
-        'A personal access token will not work: it is rejected by /internal_tags,\n' +
-        'which `components push` calls unconditionally.'
+      'No Storyblok CLI session.\n' + 'Run `storyblok login -r eu` and choose "With email".'
     )
     process.exit(1)
     return
@@ -240,47 +233,48 @@ export function requireEmptySpace(
   console.error('Continuing anyway because --force was passed.')
 }
 
-// `components push` writes no report, so success is verified by pulling the
-// components back and checking every baseline name is present.
-function defaultPulledComponentNames(space) {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-space-components-check-'))
-  try {
-    spawnSync('yarn', ['storyblok', '--path', tmpDir, 'components', 'pull', '--space', space], {
-      encoding: 'utf8',
-    })
-    const componentsFile = path.join(tmpDir, 'components', space, 'components.json')
-    if (!fs.existsSync(componentsFile)) return []
-    return JSON.parse(fs.readFileSync(componentsFile, 'utf8')).map(component => component.name)
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true })
-  }
-}
-
-function defaultBaselineComponentNames() {
-  return JSON.parse(fs.readFileSync(BASELINE_COMPONENTS_FILE, 'utf8')).map(
-    component => component.name
+function defaultSchemaDiff(space) {
+  return spawnSync(
+    'yarn',
+    ['storyblok', 'schema', 'diff', '--from', space, '--to', SCHEMA_ENTRY, '--exit-code'],
+    { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' } }
   )
 }
 
 /**
  * @param {string} space
- * @param {{ pulledComponentNames?: (space: string) => string[], baselineComponentNames?: () => string[] }} [options]
+ * @param {{ push?: (space: string) => any, diff?: (space: string) => { status: number | null, stdout?: string, stderr?: string } }} [options]
  */
-export function requireComponentsPushed(
+export function pushAndVerifySchema(
   space,
   {
-    pulledComponentNames = defaultPulledComponentNames,
-    baselineComponentNames = defaultBaselineComponentNames,
+    push = target =>
+      run(
+        ['schema', 'push', SCHEMA_ENTRY, '--space', target, '--no-write-components'],
+        'schema-push',
+        target,
+        true
+      ),
+    diff = defaultSchemaDiff,
   } = {}
 ) {
-  const pulled = new Set(pulledComponentNames(space))
-  const missing = baselineComponentNames().filter(name => !pulled.has(name))
-  if (missing.length === 0) return
-  console.error(
-    `Components push did not land in space ${space}: missing from the space after push:\n` +
-      missing.map(name => `  - ${name}`).join('\n')
-  )
-  process.exit(1)
+  const report = push(space)
+  if (report?.status !== SUCCESS || report.summary?.schemaPushResults?.failed !== 0) {
+    throw new Error(`Schema push did not succeed (${describeReportFailure(report)}).`)
+  }
+  const result = diff(space)
+  const output = stripVTControlCharacters(result.stdout ?? '')
+  const summary = output.match(/^Summary: (.+)$/m)?.[1]?.trim()
+  // Remote-only entities are deliberately left in place, not deleted.
+  const verified =
+    (result.status === 0 && /^(?:no differences|\d+ unchanged)$/.test(summary ?? '')) ||
+    (result.status === 1 && /^\d+ removed(?:, \d+ unchanged)?$/.test(summary ?? ''))
+  if (!verified) {
+    throw new Error(
+      `Schema read-back failed or differs from the committed schema in space ${space}.\n` +
+        `${output}${result.stderr ?? ''}`
+    )
+  }
 }
 
 function main() {
@@ -294,18 +288,7 @@ function main() {
   requireSession()
   requireEmptySpace(space, force)
 
-  // No report to gate on here: see requireComponentsPushed.
-  spawnStoryblok([
-    'components',
-    'push',
-    '--from',
-    'baseline',
-    '--suffix',
-    'baseline',
-    '--space',
-    space,
-  ])
-  requireComponentsPushed(space)
+  pushAndVerifySchema(space)
 
   // Drafts by default: a Development-plan space publishes three stories a day
   // and the baseline holds four, and `next dev` and preview hosts read drafts.
@@ -316,7 +299,7 @@ function main() {
   )
 
   if (storiesReport?.status === SUCCESS) {
-    console.log(`\nDone. ${MANUAL_STEP_REMINDER}`)
+    console.log('\nDone.')
     return
   }
 
@@ -327,7 +310,6 @@ function main() {
         'were NOT updated — the push and the publish are one request. Re-run\n' +
         `without --publish to land them as drafts: yarn setup:space --space ${space} --yes --force`
     )
-    console.log(`\n${MANUAL_STEP_REMINDER}`)
     return
   }
 

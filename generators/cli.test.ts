@@ -36,17 +36,17 @@ test('scaffold CLI generates a stub covering all field types', () => {
     execFileSync('node', ['generators/cli.mjs', tmp], { cwd: repoRoot })
     const src = fs.readFileSync(outFile, 'utf8')
     // required field renders bare, optional field is guarded
-    expect(src).toContain('<h2>{blok.headline}</h2>')
-    expect(src).toContain('{blok.eyebrow && <p>{blok.eyebrow}</p>}')
+    expect(src).toContain('<h2>{block.headline}</h2>')
+    expect(src).toContain('{block.eyebrow && <p>{block.eyebrow}</p>}')
     // imports appear only when the matching field type exists
     expect(src).not.toContain('@sankara-ui/core')
     expect(src).toContain("import Image from 'next/image'")
-    expect(src).toContain('StoryblokServerComponent')
-    expect(src).toContain('{hasLink(blok.link) && <SbLink link={blok.link}>')
+    expect(src).toContain('StoryblokBlock')
+    expect(src).toContain('{hasLink(block.link) && <SbLink link={block.link}>')
     // the package stylesheet's richtext class on the SDK wrapper, no extra container
-    expect(src).toContain('<RichTextRenderer text={blok.text} className="sankara-richtext" />')
+    expect(src).toContain('<RichTextRenderer text={block.text} className="sankara-richtext" />')
     expect(src).not.toContain('className="richtext"')
-    expect(src).toContain('storyblokEditable(blok as unknown as SbBlokData)')
+    expect(src).toContain('storyblokEditable(block)')
     // UI/plugin fields are skipped entirely
     expect(src).not.toContain('tab-x')
     expect(src).not.toContain('blok.seo')

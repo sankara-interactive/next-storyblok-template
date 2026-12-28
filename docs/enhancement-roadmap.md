@@ -118,7 +118,8 @@ Tasks:
 - [x] Return `null` only for real Storyblok 404 responses; surface unexpected
       authentication, network, rate-limit, and server failures.
 - [x] Make the production build reproducible in CI.
-- [x] Add generated Storyblok schema/type drift detection.
+- [x] Prevent Storyblok schema/type drift. Types are now inferred directly from
+      the committed schema, without generation or CMS access.
 - [x] Configure grouped dependency updates.
 
 Exit criteria:
@@ -191,8 +192,10 @@ Tasks:
 - [x] Decide between (1) and (2) and record it under Decisions.
 - [x] Define the `data/redirects` schema (source, destination, permanent) —
       documented in `README.md`.
-- [x] Create the `redirect` blok and `redirects` content type in the Storyblok
-      space, then `yarn sync`. Needs a CLI session from `storyblok login -r eu` using
+- [x] Define the `redirect` blok and `redirects` content type in the committed
+      `.storyblok/schema/` files, synchronize the target Storyblok space with
+      `yarn schema:push`. Needs a CLI session
+      from `storyblok login -r eu` using
       the **email** method — a personal access token 403s on `/internal_tags`, which
       both `components pull` and `push` call unconditionally. A bare
       `STORYBLOK_TOKEN` in `.env` is ignored unless `STORYBLOK_LOGIN` and
@@ -303,8 +306,6 @@ Tasks:
 - [ ] Add security headers and a CSP compatible with preview and integrations.
 - [ ] Add vendor-neutral logging and error-reporting hooks.
 - [ ] Add release notes, semantic versioning, and template update automation.
-- [ ] Declare `storyblok-js-client` explicitly — three files import it while
-      relying on it staying a transitive dependency of `@storyblok/react`.
 
 Exit criteria:
 

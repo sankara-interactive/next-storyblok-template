@@ -88,9 +88,10 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   Zod), never `process.env` — one access pattern, `env.X`, always typed, so nothing
   needs narrowing at the call site. Build-time config that loads outside the Next
   bundle is the exception and must use `process.env` directly:
-  `next.config.mjs`, `storyblok.config.mjs`, `scripts/`. `NEXT_PUBLIC_STORYBLOK_TOKEN`,
-  `STORYBLOK_PREVIEW_TOKEN` and `API_SECRET` are required everywhere: a missing one
-  fails at boot naming the variable. `SITE_URL`, `SITE_NAME` and
+  `next.config.mjs`, `storyblok.config.ts`, `scripts/`. `NEXT_PUBLIC_STORYBLOK_TOKEN`,
+  `STORYBLOK_PREVIEW_TOKEN` and `API_SECRET` are required everywhere: a missing
+  one fails at boot naming the variable. `STORYBLOK_SPACE_ID` is optional for
+  the app and is used by CLI commands that target a configured space. `SITE_URL`, `SITE_NAME` and
   `STORYBLOK_WEBHOOK_SECRET` default outside production and are mandatory in it —
   the webhook secret because it cannot be known before a deploy exists, and a
   known default HMAC secret on a real host would let anyone forge a revalidation
@@ -123,8 +124,8 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
 
 ## Workflow
 
-- `yarn check` — the gate CI runs: formatting, ESLint, TypeScript, tests, and
-  Storyblok type drift. Run it before opening a PR.
+- `yarn check` — the gate CI runs: formatting, ESLint, TypeScript, and tests.
+  Storyblok types are inferred from the committed schema. Run it before opening a PR.
 - `.mcp.json` runs Next's `next-devtools-mcp` (version pinned — bump it
   deliberately): with `yarn dev` running, it gives agents the dev server's
   build/runtime errors, routes, and the version-matched docs.
@@ -144,14 +145,17 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   that a change lands on them before merging it here — the `sync-template`
   skill has the procedure. Site specifics belong in each site's repo, not this
   public one.
-- `yarn sync` — pull schemas + regenerate types. Commit `components.json`.
+- `yarn schema:push` — validate and push the committed schema to Storyblok.
 - `yarn scaffold` — generate stubs for missing components (deliberate, separate).
 - `yarn setup:space --space <id> --yes` — bootstrap a **new** space from the
-  committed baseline (`.storyblok/{components,stories}/baseline/`). It refuses a
-  space holding stories outside that baseline; `--force` overrides. Never point it
-  at a space in use. Existing spaces stay UI-driven — this does not govern them.
-- Schema source of truth = Storyblok UI; push back via the CLI/Management API
-  only when authoring a blok in code (overwrites — coordinate).
+  committed schema and `.storyblok/stories/baseline/`. It verifies schema read-back
+  and leaves remote-only schema entities intact. It refuses a space holding stories
+  outside the baseline; `--force` overrides. Never point it at a space in use.
+  Existing spaces are reconciled through the CLI or Management API.
+- Schema source of truth = the committed files under `.storyblok/schema/`.
+  The Storyblok Block Library and Datasources UI are not authoritative. Push
+  schema changes from the repository via `yarn schema:push` or the Management
+  API. Types are inferred directly from the committed schema.
 - **Credentials, three of them, not interchangeable.** The CLI session
   (`storyblok login -r eu`, _email_ method) drives `components`/`stories`
   push and pull — a personal access token cannot, because those commands call
@@ -160,9 +164,10 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   `NEXT_PUBLIC_STORYBLOK_TOKEN` is the delivery token the app reads via
   `lib/env.ts`. A lone `STORYBLOK_TOKEN` in `.env` does nothing: the CLI reads it
   only with `STORYBLOK_LOGIN` and `STORYBLOK_REGION` set too.
-- Agents: prefer the CLI for schema and content writes (it uses the session);
-  use the Management API for read-back verification and for deletes, which the
-  CLI cannot do — `components push` creates and updates only. Not the Storyblok MCP.
+- Agents: prefer the CLI for schema and content writes (it uses the session).
+  `schema push` leaves remote-only entities intact unless `--delete` is explicitly
+  passed; `components push` creates and updates only. Do not author schema in the
+  Storyblok UI. Not the Storyblok MCP.
 - Verify server-side, not by exit status: the Storyblok CLI does not set a
   non-zero exit code on failure, and reports "Updated" for components it just
   created. Read the CLI's `reports/<space>/*.json` `status`, or pull and inspect.

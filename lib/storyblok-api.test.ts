@@ -7,16 +7,22 @@ import {
   withTransientRetry,
 } from './storyblok-api'
 
-const { get, draftMode } = vi.hoisted(() => ({
+const { get, list, draftMode } = vi.hoisted(() => ({
   get: vi.fn(),
+  list: vi.fn(),
   draftMode: vi.fn(async () => ({ isEnabled: true })),
 }))
 
 vi.mock('next/headers', () => ({ draftMode }))
-vi.mock('storyblok-js-client', () => ({
-  default: class {
-    get = get
-  },
+vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }))
+vi.mock('@storyblok/api-client', () => ({
+  createApiClient: vi.fn(() => {
+    const client = {
+      stories: { get },
+      links: { list },
+    }
+    return { ...client, withTypes: vi.fn(() => client) }
+  }),
 }))
 
 describe('resolveVersion', () => {
@@ -46,10 +52,14 @@ describe('getStory failure semantics', () => {
   beforeEach(() => {
     vi.resetModules()
     get.mockReset()
-    draftMode.mockClear()
+    list.mockReset()
+    draftMode.mockReset().mockResolvedValue({ isEnabled: true })
   })
 
-  afterEach(() => vi.unstubAllEnvs())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
 
   it('returns null without contacting Storyblok when fetching is disabled', async () => {
     vi.stubEnv('STORYBLOK_SKIP_FETCH', 'true')
@@ -75,6 +85,50 @@ describe('getStory failure semantics', () => {
     get.mockResolvedValue({ data: { story: { name: 'Home' } } })
     const mod = await import('./storyblok-api')
     await expect(mod.getStory('home')).resolves.toEqual({ name: 'Home' })
+  })
+
+  it.each([true, false])('retries returned transient story errors (draft=%s)', async isDraft => {
+    vi.useFakeTimers()
+    draftMode.mockResolvedValue({ isEnabled: isDraft })
+    get.mockResolvedValueOnce({ error: { status: 503 } }).mockResolvedValueOnce({
+      data: { story: { name: 'Home' } },
+    })
+    const mod = await import('./storyblok-api')
+    const result = mod.getStory('home')
+    await vi.runAllTimersAsync()
+    await expect(result).resolves.toEqual({ name: 'Home' })
+    expect(get).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([true, false])('does not retry a returned 404 (draft=%s)', async isDraft => {
+    draftMode.mockResolvedValue({ isEnabled: isDraft })
+    get.mockResolvedValue({ error: { status: 404 } })
+    const mod = await import('./storyblok-api')
+    await expect(mod.getStory('missing')).resolves.toBeNull()
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+
+  it('evicts a returned draft error from the build memo', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build')
+    get
+      .mockResolvedValueOnce({ error: { status: 401 } })
+      .mockResolvedValueOnce({ data: { story: { name: 'Home' } } })
+    const mod = await import('./storyblok-api')
+    await expect(mod.getStory('home')).rejects.toEqual({ status: 401 })
+    await expect(mod.getStory('home')).resolves.toEqual({ name: 'Home' })
+    expect(get).toHaveBeenCalledTimes(2)
+  })
+
+  it('retries returned transient links errors', async () => {
+    vi.useFakeTimers()
+    list
+      .mockResolvedValueOnce({ error: { status: 429 } })
+      .mockResolvedValueOnce({ data: { links: { home: { slug: 'home', is_folder: false } } } })
+    const mod = await import('./storyblok-api')
+    const result = mod.getAllLinks()
+    await vi.runAllTimersAsync()
+    await expect(result).resolves.toEqual({ home: { slug: 'home', is_folder: false } })
+    expect(list).toHaveBeenCalledTimes(2)
   })
 })
 

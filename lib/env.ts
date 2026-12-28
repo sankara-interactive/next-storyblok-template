@@ -27,6 +27,7 @@ export const env = createEnv({
     SITE_NAME: devDefault(isProduction, 'Site'),
     MODE: z.enum(['preview', 'live']).optional(),
     VERCEL_ENV: z.enum(['production', 'preview', 'development']).optional(),
+    STORYBLOK_SPACE_ID: nonEmpty.optional(),
     STORYBLOK_PREVIEW_TOKEN: nonEmpty,
     API_SECRET: nonEmpty,
     // The webhook URL does not exist until deployment, so local development
@@ -49,6 +50,7 @@ export const env = createEnv({
     // Vitest reserves MODE=test for its own environment.
     MODE: process.env.MODE === 'test' ? undefined : process.env.MODE,
     VERCEL_ENV: process.env.VERCEL_ENV,
+    STORYBLOK_SPACE_ID: process.env.STORYBLOK_SPACE_ID,
     STORYBLOK_PREVIEW_TOKEN: process.env.STORYBLOK_PREVIEW_TOKEN,
     API_SECRET: process.env.API_SECRET,
     STORYBLOK_WEBHOOK_SECRET: process.env.STORYBLOK_WEBHOOK_SECRET,

@@ -16,19 +16,19 @@ key fails SILENTLY (no error, just no render).
    `StoryblokServerComponent`.
 3. **Registry**: add to `lib/storyblok.ts` `components: { ... }` with the key =
    the EXACT snake_case Storyblok technical name (e.g. `hero_section`).
-4. **Types**: run `yarn sync` so `<Name>Storyblok` exists; type the props with it.
+4. **Types**: register the blok in `.storyblok/schema/schema.ts` and type its
+   props with `BlockStoryblok`. Types are inferred directly from the schema.
 
-When the blok is authored in code rather than in the Storyblok UI, the schema
-has to reach the space before step 4 can work:
+Schema is always authored in the repository, not in the Storyblok Block Library.
+Update the corresponding files under `.storyblok/schema/` first, then keep the
+baseline test fixture and target space synchronized:
 
-5. **Baseline schema**: add the component to
+5. **Baseline test fixture**: add the component to
    `.storyblok/components/baseline/components.baseline.json`, and add its name
    to the `component_whitelist` of every parent that may hold it (`page.body`
-   for a section).
-6. **Push**: `yarn storyblok components push <name> --from baseline --suffix
-   baseline --space <id>`, once for the new blok and once for each changed
-   parent. Then `yarn sync` and check the pulled `components.json` — the CLI
-   reports "updated" for a blok it just created.
+   for a section). This fixture is not used to bootstrap schema.
+6. **Push**: `yarn schema:push` to synchronize the committed schema. Verify
+   the target space.
 7. **Demo content**: add the blok to a story under
    `.storyblok/stories/baseline/` and push it **without `--publish`**
    (`yarn storyblok stories push --from baseline --space <id>`). Dev spaces

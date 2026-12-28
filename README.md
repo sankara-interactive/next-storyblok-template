@@ -43,8 +43,9 @@ STORYBLOK_WEBHOOK_SECRET=<storyblok-webhook-signing-secret>
 validated on startup by `lib/env.ts` and required everywhere, so a missing one
 fails immediately and names itself rather than breaking a route later.
 
-`STORYBLOK_SPACE_ID` is not part of that validation — only the Storyblok CLI reads
-it, via `storyblok.config.mjs`. The app boots without it; `yarn sync` does not.
+`STORYBLOK_SPACE_ID` is optional for the app. The Storyblok CLI reads it via
+`storyblok.config.ts` for commands that target the configured space; pass an
+explicit `--space` when using commands such as `yarn setup:space`.
 
 `STORYBLOK_WEBHOOK_SECRET` is the exception: you cannot know it before deploying,
 since Storyblok needs a reachable URL first, so it falls back to a placeholder
@@ -72,23 +73,23 @@ yarn dev
 yarn build
 ```
 
-### 5. Storyblok sync
+### 5. Schema and types
 
-- `yarn sync` — pull component schemas from Storyblok and regenerate TS types.
+- The committed files under `.storyblok/schema/` are the single source of truth
+  for blocks, fields, field plugins, and datasources. The Storyblok Block
+  Library and Datasources UI are not used to author or maintain schema.
+- TypeScript types are inferred directly from the committed schema through
+  `@storyblok-schema-types`; no Storyblok login or type generation is needed.
+- `yarn schema:push` — validate and push the committed schema to Storyblok.
 - `yarn scaffold` — generate code stubs for any components missing a file
-  (run after `yarn sync`; not part of it). Auto-detects the pulled component set
-  under `.storyblok/components/` — no env var needed.
+  after editing the schema.
 
 ### 6. Quality checks
 
-- `yarn check` — the full gate CI runs: formatting, ESLint, TypeScript, unit
-  tests, and Storyblok type drift. Run this before opening a PR.
+- `yarn check` — the full gate CI runs: formatting, ESLint, TypeScript and unit
+  tests. Run this before opening a PR.
 - Individual parts: `yarn format:check` (or `yarn format` to fix), `yarn lint`,
-  `yarn typecheck`, `yarn test`, `yarn types:check`.
-
-`yarn types:check` fails when the committed types under `.storyblok/types/` no
-longer match the committed component schemas — run `yarn sync` and commit the
-result.
+  `yarn typecheck`, `yarn test`.
 
 CI additionally runs a production build without CMS access
 (`STORYBLOK_SKIP_FETCH=true`), so builds stay green without Storyblok
@@ -185,13 +186,12 @@ Pattern redirects (`/blog/:slug*`) are developer territory — add a standard Ne
 To give a fresh Storyblok space this template's structure and demo content:
 
 ```sh
-yarn storyblok login -r eu   # choose "With email" — a personal access token will not work,
-                              # it 403s on /internal_tags, which components push/pull call unconditionally
+yarn storyblok login -r eu   # choose "With email"
 yarn setup:space --space <space-id> --yes
 ```
 
-This pushes the committed baseline from `.storyblok/components/baseline/` and
-`.storyblok/stories/baseline/`: a `page` content type with an SEO tab, the
+This pushes and verifies `.storyblok/schema/schema.ts`, then pushes the baseline
+stories from `.storyblok/stories/baseline/`: a `page` content type with an SEO tab, the
 section bloks (`hero_section`, `text_section`, `faq_section`, `gallery_section`),
 and the `data/redirects` global with one example entry.
 
@@ -200,14 +200,15 @@ day and the baseline holds four, so publishing by default would always fail the
 last one; `next dev` and preview hosts read drafts anyway. Add `--publish` on a
 space without that limit.
 
-Afterwards, delete the Storyblok starter bloks (`feature`, `grid`, `teaser`) in
-the UI — `components push` creates and updates but cannot delete.
+The committed schema remains authoritative after bootstrap. Remote-only schema
+entities are left in place. The schema currently includes the Storyblok starter
+bloks (`feature`, `grid`, and `teaser`).
 
 The baseline bootstraps _new_ spaces; it does not govern existing ones. For a
-space already in use, the Storyblok UI stays the source of truth and `yarn sync`
-pulls its schema. `setup:space` refuses a target holding stories outside the
-baseline set, so it cannot quietly overwrite a space in use; `--force` overrides
-that, and should not be habitual.
+space already in use, reconcile it against the committed schema through the
+CLI or Management API; do not pull schema from the Storyblok UI. `setup:space`
+refuses a target holding stories outside the baseline set, so it cannot quietly
+overwrite a space in use; `--force` overrides that, and should not be habitual.
 
 #### Smoke-testing a bootstrapped space
 
@@ -234,10 +235,9 @@ Three similar names, three different jobs. They are not interchangeable:
 | `STORYBLOK_MANAGEMENT_TOKEN`     | direct Management API reads, and deletes | `.env`                                           |
 | `NEXT_PUBLIC_STORYBLOK_TOKEN`    | delivery reads from the app              | `.env`, validated by `lib/env.ts`                |
 
-The management token is a personal access token: fine for reading and deleting,
-but it cannot drive `components push`. Deleting a component is the one schema
-operation the CLI cannot do at all, which is why removing the starter bloks above
-is a manual step.
+The management token is a personal access token: fine for direct Management API
+operations, but it cannot drive `components push`. Schema push leaves remote-only
+entities alone by default; its `--delete` option explicitly removes them.
 
 Setting a bare `STORYBLOK_TOKEN` in `.env` does nothing — the CLI only reads it
 when `STORYBLOK_LOGIN` and `STORYBLOK_REGION` are set alongside it, and otherwise
@@ -295,9 +295,6 @@ Use these field names consistently across bloks:
 
 What still carries the template's identity after cloning:
 
-- `tsconfig.json` — the `@storyblok-component-types` path holds the template's
-  space id. Point it at your space after the first `yarn sync`, then delete
-  `.storyblok/components/294223376817452/` and `.storyblok/types/294223376817452/`.
 - `lib/config.ts` — `LOCALES` and `DEFAULT_LOCALE`; add a `messages/<locale>.json`
   per locale.
 - `components/layout/Logo.tsx` and `public/favicon.ico` — placeholders.

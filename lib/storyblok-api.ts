@@ -1,11 +1,9 @@
 import 'server-only'
-import { ISbStoryData } from '@storyblok/react/rsc'
-import StoryblokClient from 'storyblok-js-client'
 import { unstable_cache } from 'next/cache'
 import { draftMode } from 'next/headers'
 import { DEFAULT_LOCALE, isPreview, LINKS_CACHE_TAG, STORYBLOK_CACHE_TAG, storyTag } from './config'
 import { env } from './env'
-import { getStoryblokApi } from './storyblok'
+import { apiClient, previewClient } from './storyblok'
 
 export type SbLink = { slug: string; is_folder: boolean }
 
@@ -24,18 +22,9 @@ export function resolveLanguage(locale?: string): string | undefined {
   return locale && locale !== DEFAULT_LOCALE ? locale : undefined
 }
 
-let previewClient: StoryblokClient | null = null
-function getPreviewClient(): StoryblokClient {
-  if (!previewClient) {
-    // Draft mode refetches per request, so bursts can exceed the preview token's
-    // rate limit and exhaust the SDK retries. Throttle requests client-side.
-    previewClient = new StoryblokClient({
-      accessToken: env.STORYBLOK_PREVIEW_TOKEN,
-      rateLimit: 3,
-      maxRetries: 10,
-    })
-  }
-  return previewClient
+type ApiStory = NonNullable<Awaited<ReturnType<typeof previewClient.stories.get>>['data']>['story']
+type StoryWithContent<T> = Omit<ApiStory, 'content'> & {
+  content: T
 }
 
 function isBuildPhase(): boolean {
@@ -82,44 +71,54 @@ export async function withTransientRetry<T>(fn: () => Promise<T>): Promise<T> {
 function fetchPublishedStory(slug: string, language?: string) {
   return unstable_cache(
     async (slug: string, language?: string) => {
-      const api = getStoryblokApi()
-      const { data } = await withTransientRetry(() =>
-        api.get(`cdn/stories/${slug}`, {
-          version: 'published',
-          resolve_links: 'url',
-          ...(language ? { language } : {}),
+      return withTransientRetry(async () => {
+        const { data, error } = await apiClient.stories.get(slug, {
+          query: {
+            version: 'published',
+            resolve_links: 'url',
+            ...(language ? { language } : {}),
+          },
         })
-      )
-      return data.story
+        if (error || !data) throw error || new Error('Failed to fetch published story')
+        return data.story
+      })
     },
     undefined,
     { tags: [STORYBLOK_CACHE_TAG, storyTag(slug)], revalidate: DATA_REVALIDATE }
   )(slug, language)
 }
 
-export async function getStory<T>(slug: string, locale?: string): Promise<ISbStoryData<T> | null> {
+export async function getStory<T>(
+  slug: string,
+  locale?: string
+): Promise<StoryWithContent<T> | null> {
   if (env.STORYBLOK_SKIP_FETCH) return null
   const { isEnabled: isDraft } = await draftMode()
   const version = resolveVersion(isDraft)
   const language = resolveLanguage(locale)
   try {
     if (version === 'draft') {
-      const api = getPreviewClient()
-      const { data } = await memoizeDuringBuild(
+      const story = await memoizeDuringBuild(
         `storyblok-story-draft:${slug}:${language ?? 'default'}`,
         () =>
-          withTransientRetry(() =>
-            api.get(`cdn/stories/${slug}`, {
-              version: 'draft',
-              resolve_links: 'url',
-              cv: Date.now(),
-              ...(language ? { language } : {}),
+          withTransientRetry(async () => {
+            const { data, error } = await previewClient.stories.get(slug, {
+              query: {
+                version: 'draft',
+                resolve_links: 'url',
+                cv: Date.now(),
+                ...(language ? { language } : {}),
+              },
             })
-          )
+            if (error || !data) throw error || new Error('Failed to fetch draft story')
+            return data.story
+          })
       )
-      return data.story as ISbStoryData<T>
+
+      return story as StoryWithContent<T>
     }
-    return (await fetchPublishedStory(slug, language)) as ISbStoryData<T>
+
+    return (await fetchPublishedStory(slug, language)) as StoryWithContent<T>
   } catch (error) {
     if (isStoryblokNotFound(error)) return null
     throw error
@@ -132,9 +131,11 @@ export function isStoryblokNotFound(error: unknown): boolean {
 
 const fetchLinks = unstable_cache(
   async () => {
-    const api = getStoryblokApi()
-    const { data } = await withTransientRetry(() => api.get('cdn/links/', { version: 'published' }))
-    return data.links as Record<string, SbLink>
+    return withTransientRetry(async () => {
+      const { data, error } = await apiClient.links.list({ query: { version: 'published' } })
+      if (error || !data) throw error || new Error('Failed to fetch links')
+      return data.links
+    })
   },
   undefined,
   { tags: [STORYBLOK_CACHE_TAG, LINKS_CACHE_TAG], revalidate: DATA_REVALIDATE }

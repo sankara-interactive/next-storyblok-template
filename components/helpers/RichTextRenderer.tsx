@@ -1,12 +1,13 @@
-import { StoryblokServerRichText, type SbReactRichTextProps } from '@storyblok/react/rsc'
+import { StoryblokRichText, type StoryblokReactRichTextProps } from '@storyblok/react'
 import { ComponentPropsWithoutRef } from 'react'
-import type { StoryblokMultilink } from '@/.storyblok/types/storyblok'
+import type { MultilinkFieldValue } from '@storyblok/schema'
 import { Link } from '@/i18n/navigation'
 import { getHref } from '@/lib/getHref'
+import { StoryblokBlock } from '@/lib/storyblok'
 
 type DivProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'>
 
-function RichTextLink({ attrs, children }: SbReactRichTextProps<'link'>) {
+function RichTextLink({ attrs, children }: StoryblokReactRichTextProps<'link'>) {
   const { href, target, linktype, anchor } = attrs ?? {}
   if (linktype === 'story') {
     // The stored href is a bare slug (`about`), which a browser resolves
@@ -15,7 +16,7 @@ function RichTextLink({ attrs, children }: SbReactRichTextProps<'link'>) {
       linktype,
       cached_url: href ?? '',
       anchor: anchor ?? undefined,
-    } as StoryblokMultilink
+    } as MultilinkFieldValue
     return (
       <Link href={getHref(link)} target={target ?? undefined}>
         {children}
@@ -32,11 +33,24 @@ function RichTextLink({ attrs, children }: SbReactRichTextProps<'link'>) {
   )
 }
 
+function RichTextBlok({ attrs }: StoryblokReactRichTextProps<'blok'>) {
+  if (!Array.isArray(attrs.body)) return null
+  return attrs.body.map((block, index) => (
+    <StoryblokBlock key={block._uid ?? index} block={block} />
+  ))
+}
+
 export function RichTextRenderer({
   text,
   ...props
 }: {
   text: any
 } & DivProps) {
-  return <StoryblokServerRichText document={text} components={{ link: RichTextLink }} {...props} />
+  return (
+    <StoryblokRichText
+      document={text}
+      components={{ link: RichTextLink, blok: RichTextBlok }}
+      {...props}
+    />
+  )
 }

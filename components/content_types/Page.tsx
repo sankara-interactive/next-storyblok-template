@@ -1,11 +1,12 @@
-import { SbBlokData, storyblokEditable, StoryblokServerComponent } from '@storyblok/react/rsc'
-import { PageStoryblok } from '@storyblok-component-types'
+import { storyblokEditable } from '@storyblok/react'
+import type { BlockStoryblok } from '@storyblok-schema-types'
+import { StoryblokBlock } from '@/lib/storyblok'
 
-export default function Page({ blok }: { blok: PageStoryblok }) {
+export default function Page({ block }: { block: BlockStoryblok<'page'> }) {
   return (
-    <main id="content" className="p-6" {...storyblokEditable(blok as SbBlokData)}>
-      {blok.body?.map(nestedBlok => (
-        <StoryblokServerComponent blok={nestedBlok} key={nestedBlok._uid} />
+    <main id="content" className="p-6" {...storyblokEditable(block)}>
+      {block.body?.map(nestedBlock => (
+        <StoryblokBlock block={nestedBlock} key={nestedBlock._uid} />
       ))}
     </main>
   )
