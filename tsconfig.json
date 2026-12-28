@@ -22,7 +22,7 @@
         "./*"
       ],
       "@storyblok-schema-types": [
-        "./.storyblok/types/294223376817452/storyblok-schema"
+        "./.storyblok/schema/schema"
       ]
     },
     "plugins": [

@@ -46,6 +46,7 @@ export type Block<TName extends Blocks['name']> = BlockContent<
   Blocks,
   FieldPlugins
 >
+export type BlockStoryblok<TName extends Blocks['name']> = Block<TName>
 
 // Loose union of every block's content, for a dynamic component dispatcher.
 export type AnyBlock = BlockContent<Blocks, Blocks, FieldPlugins>

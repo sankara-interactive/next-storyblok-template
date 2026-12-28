@@ -118,7 +118,8 @@ Tasks:
 - [x] Return `null` only for real Storyblok 404 responses; surface unexpected
       authentication, network, rate-limit, and server failures.
 - [x] Make the production build reproducible in CI.
-- [x] Add generated Storyblok schema/type drift detection.
+- [x] Prevent Storyblok schema/type drift. Types are now inferred directly from
+      the committed schema, without generation or CMS access.
 - [x] Configure grouped dependency updates.
 
 Exit criteria:
@@ -193,7 +194,7 @@ Tasks:
       documented in `README.md`.
 - [x] Define the `redirect` blok and `redirects` content type in the committed
       `.storyblok/schema/` files, synchronize the target Storyblok space with
-      `yarn schema:push`, then run `yarn types:generate`. Needs a CLI session
+      `yarn schema:push`. Needs a CLI session
       from `storyblok login -r eu` using
       the **email** method — a personal access token 403s on `/internal_tags`, which
       both `components pull` and `push` call unconditionally. A bare

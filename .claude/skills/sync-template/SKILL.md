@@ -43,13 +43,13 @@ the site's intent and adopting the template's mechanism:
 - `lib/getHref.ts` — the site routes through `pathFromSlug`.
 - `lib/storyblok.ts` — the component registry; keep both sides' entries.
 - Section components the site restyled (`TextSection`, …), `package.json`.
-- `tsconfig.json` — the `@storyblok-schema-types` path names a space id;
-  keep the site's.
+- `tsconfig.json` — ensure `@storyblok-schema-types` points to the site's
+  committed schema.
 
 After merging, drop the template's demo content the site does not use: the
 baseline stories under `.storyblok/stories/baseline/` (home, about, `data/*`,
 redirects) and the template's space directories
-(`.storyblok/{components,types}/294223376817452/`).
+(`.storyblok/components/294223376817452/`, if present).
 
 ## Copy (port)
 

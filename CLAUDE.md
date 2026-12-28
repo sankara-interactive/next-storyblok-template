@@ -124,8 +124,8 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
 
 ## Workflow
 
-- `yarn check` — the gate CI runs: formatting, ESLint, TypeScript, tests, and
-  Storyblok type drift. Run it before opening a PR.
+- `yarn check` — the gate CI runs: formatting, ESLint, TypeScript, and tests.
+  Storyblok types are inferred from the committed schema. Run it before opening a PR.
 - `.mcp.json` runs Next's `next-devtools-mcp` (version pinned — bump it
   deliberately): with `yarn dev` running, it gives agents the dev server's
   build/runtime errors, routes, and the version-matched docs.
@@ -145,8 +145,6 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   that a change lands on them before merging it here — the `sync-template`
   skill has the procedure. Site specifics belong in each site's repo, not this
   public one.
-- `yarn types:generate` — regenerate schema-aware TypeScript declarations after
-  changing the committed schema files. Commit the generated output.
 - `yarn schema:push` — validate and push the committed schema to Storyblok.
 - `yarn scaffold` — generate stubs for missing components (deliberate, separate).
 - `yarn setup:space --space <id> --yes` — bootstrap a **new** space from the
@@ -157,7 +155,7 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
 - Schema source of truth = the committed files under `.storyblok/schema/`.
   The Storyblok Block Library and Datasources UI are not authoritative. Push
   schema changes from the repository via `yarn schema:push` or the Management
-  API, and use `yarn types:generate` only to regenerate declarations.
+  API. Types are inferred directly from the committed schema.
 - **Credentials, three of them, not interchangeable.** The CLI session
   (`storyblok login -r eu`, _email_ method) drives `components`/`stories`
   push and pull — a personal access token cannot, because those commands call

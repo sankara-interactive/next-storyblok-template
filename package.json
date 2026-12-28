@@ -13,10 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "scripts/smoke-dev.sh",
-    "check": "yarn format:check && yarn lint && yarn typecheck && yarn test && yarn types:check",
+    "check": "yarn format:check && yarn lint && yarn typecheck && yarn test",
     "schema:push": "storyblok schema validate .storyblok/schema/schema.ts && storyblok schema push .storyblok/schema/schema.ts",
-    "types:generate": "storyblok types generate --target schema",
-    "types:check": "node scripts/check-storyblok-types.mjs",
     "assets:unused": "node scripts/find-unused-assets.mjs",
     "scaffold": "node --experimental-strip-types generators/cli.mjs",
     "setup:space": "node scripts/setup-space.mjs"

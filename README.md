@@ -73,28 +73,23 @@ yarn dev
 yarn build
 ```
 
-### 5. Schema and type generation
+### 5. Schema and types
 
 - The committed files under `.storyblok/schema/` are the single source of truth
   for blocks, fields, field plugins, and datasources. The Storyblok Block
   Library and Datasources UI are not used to author or maintain schema.
-- Edit the schema files first, then use `yarn types:generate` to regenerate the
-  schema-aware TypeScript declarations. It does not pull the authoritative
-  schema from Storyblok.
+- TypeScript types are inferred directly from the committed schema through
+  `@storyblok-schema-types`; no Storyblok login or type generation is needed.
 - `yarn schema:push` — validate and push the committed schema to Storyblok.
 - `yarn scaffold` — generate code stubs for any components missing a file
-  after schema generation; not part of it.
+  after editing the schema.
 
 ### 6. Quality checks
 
-- `yarn check` — the full gate CI runs: formatting, ESLint, TypeScript, unit
-  tests, and Storyblok type drift. Run this before opening a PR.
+- `yarn check` — the full gate CI runs: formatting, ESLint, TypeScript and unit
+  tests. Run this before opening a PR.
 - Individual parts: `yarn format:check` (or `yarn format` to fix), `yarn lint`,
-  `yarn typecheck`, `yarn test`, `yarn types:check`.
-
-`yarn types:check` fails when the committed types under `.storyblok/types/` no
-longer match the generated schema — run `yarn types:generate` and commit the
-result.
+  `yarn typecheck`, `yarn test`.
 
 CI additionally runs a production build without CMS access
 (`STORYBLOK_SKIP_FETCH=true`), so builds stay green without Storyblok
@@ -300,9 +295,6 @@ Use these field names consistently across bloks:
 
 What still carries the template's identity after cloning:
 
-- `tsconfig.json` — the `@storyblok-schema-types` path holds the template's
-  space id. Point it at your space after the first `yarn types:generate`, then delete
-  `.storyblok/components/294223376817452/` and `.storyblok/types/294223376817452/`.
 - `lib/config.ts` — `LOCALES` and `DEFAULT_LOCALE`; add a `messages/<locale>.json`
   per locale.
 - `components/layout/Logo.tsx` and `public/favicon.ico` — placeholders.
