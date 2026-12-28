@@ -18,17 +18,18 @@ key fails SILENTLY (no error, just no render).
    the EXACT snake_case Storyblok technical name (e.g. `hero_section`).
 4. **Types**: run `yarn sync` so `<Name>Storyblok` exists; type the props with it.
 
-When the blok is authored in code rather than in the Storyblok UI, the schema
-has to reach the space before step 4 can work:
+Schema is always authored in the repository, not in the Storyblok Block Library.
+Update the corresponding files under `.storyblok/schema/` first, then keep the
+bootstrap artifact and target space synchronized:
 
 5. **Baseline schema**: add the component to
    `.storyblok/components/baseline/components.baseline.json`, and add its name
    to the `component_whitelist` of every parent that may hold it (`page.body`
    for a section).
 6. **Push**: `yarn storyblok components push <name> --from baseline --suffix
-   baseline --space <id>`, once for the new blok and once for each changed
-   parent. Then `yarn sync` and check the pulled `components.json` — the CLI
-   reports "updated" for a blok it just created.
+baseline --space <id>`, once for the new blok and once for each changed
+   parent. Then `yarn sync` to regenerate declarations and verify the generated
+   output. The CLI reports "updated" for a blok it just created.
 7. **Demo content**: add the blok to a story under
    `.storyblok/stories/baseline/` and push it **without `--publish`**
    (`yarn storyblok stories push --from baseline --space <id>`). Dev spaces

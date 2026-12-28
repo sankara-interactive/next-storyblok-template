@@ -1,7 +1,5 @@
-import {
-  defineBlock,
-  defineField,
-} from '@storyblok/schema';
+import { defineBlock, defineField } from '@storyblok/schema'
+import { headlineSchema } from '../schared/fields'
 
 export const gallerySectionBlock = defineBlock({
   name: 'gallery_section',
@@ -9,14 +7,10 @@ export const gallerySectionBlock = defineBlock({
   is_root: false,
   is_nestable: true,
   fields: [
-    defineField('headline', {
-      type: 'text',
-    }),
+    headlineSchema,
     defineField('images', {
-      filetypes: [
-        'images',
-      ],
+      filetypes: ['images'],
       type: 'multiasset',
     }),
   ],
-});
+})

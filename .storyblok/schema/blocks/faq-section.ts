@@ -1,7 +1,5 @@
-import {
-  defineBlock,
-  defineField,
-} from '@storyblok/schema';
+import { defineBlock, defineField } from '@storyblok/schema'
+import { headlineSchema } from '../schared/fields'
 
 export const faqSectionBlock = defineBlock({
   name: 'faq_section',
@@ -9,14 +7,10 @@ export const faqSectionBlock = defineBlock({
   is_root: false,
   is_nestable: true,
   fields: [
-    defineField('headline', {
-      type: 'text',
-    }),
+    headlineSchema,
     defineField('items', {
-      allow: [
-        'faq_item',
-      ],
+      allow: ['faq_item'],
       type: 'bloks',
     }),
   ],
-});
+})

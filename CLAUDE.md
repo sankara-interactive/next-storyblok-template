@@ -144,14 +144,19 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   that a change lands on them before merging it here — the `sync-template`
   skill has the procedure. Site specifics belong in each site's repo, not this
   public one.
-- `yarn sync` — pull schemas + regenerate types. Commit `components.json`.
+- `yarn sync` — regenerate schema-aware TypeScript declarations after changing
+  the committed schema files. Commit the generated output; do not use it to
+  pull the schema from Storyblok.
 - `yarn scaffold` — generate stubs for missing components (deliberate, separate).
 - `yarn setup:space --space <id> --yes` — bootstrap a **new** space from the
   committed baseline (`.storyblok/{components,stories}/baseline/`). It refuses a
   space holding stories outside that baseline; `--force` overrides. Never point it
-  at a space in use. Existing spaces stay UI-driven — this does not govern them.
-- Schema source of truth = Storyblok UI; push back via the CLI/Management API
-  only when authoring a blok in code (overwrites — coordinate).
+  at a space in use. Existing spaces are reconciled against the committed schema
+  through the CLI or Management API — this command does not govern them.
+- Schema source of truth = the committed files under `.storyblok/schema/`.
+  The Storyblok Block Library and Datasources UI are not authoritative. Push
+  schema changes from the repository via the CLI or Management API, and use
+  `yarn sync` only to regenerate declarations.
 - **Credentials, three of them, not interchangeable.** The CLI session
   (`storyblok login -r eu`, _email_ method) drives `components`/`stories`
   push and pull — a personal access token cannot, because those commands call
@@ -162,7 +167,8 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   only with `STORYBLOK_LOGIN` and `STORYBLOK_REGION` set too.
 - Agents: prefer the CLI for schema and content writes (it uses the session);
   use the Management API for read-back verification and for deletes, which the
-  CLI cannot do — `components push` creates and updates only. Not the Storyblok MCP.
+  CLI cannot do — `components push` creates and updates only. Do not author
+  schema in the Storyblok UI. Not the Storyblok MCP.
 - Verify server-side, not by exit status: the Storyblok CLI does not set a
   non-zero exit code on failure, and reports "Updated" for components it just
   created. Read the CLI's `reports/<space>/*.json` `status`, or pull and inspect.

@@ -1,7 +1,4 @@
-import {
-  defineBlock,
-  defineField,
-} from '@storyblok/schema';
+import { defineBlock, defineField } from '@storyblok/schema'
 
 export const featureBlock = defineBlock({
   name: 'feature',
@@ -12,4 +9,4 @@ export const featureBlock = defineBlock({
       type: 'text',
     }),
   ],
-});
+})

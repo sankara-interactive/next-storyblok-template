@@ -72,12 +72,17 @@ yarn dev
 yarn build
 ```
 
-### 5. Storyblok sync
+### 5. Schema and type generation
 
-- `yarn sync` — pull component schemas from Storyblok and regenerate TS types.
+- The committed files under `.storyblok/schema/` are the single source of truth
+  for blocks, fields, field plugins, and datasources. The Storyblok Block
+  Library and Datasources UI are not used to author or maintain schema.
+- Edit the schema files first, then use `yarn sync` to regenerate the
+  schema-aware TypeScript declarations. It does not pull the authoritative
+  schema from Storyblok.
 - `yarn scaffold` — generate code stubs for any components missing a file
-  (run after `yarn sync`; not part of it). Auto-detects the pulled component set
-  under `.storyblok/components/` — no env var needed.
+  (run after `yarn sync`; not part of it). Auto-detects the committed component
+  set under `.storyblok/components/` — no env var needed.
 
 ### 6. Quality checks
 
@@ -200,14 +205,15 @@ day and the baseline holds four, so publishing by default would always fail the
 last one; `next dev` and preview hosts read drafts anyway. Add `--publish` on a
 space without that limit.
 
-Afterwards, delete the Storyblok starter bloks (`feature`, `grid`, `teaser`) in
-the UI — `components push` creates and updates but cannot delete.
+The committed baseline and schema files remain authoritative after bootstrap.
+`components push` creates and updates but cannot delete; remove obsolete
+components with the Management API when a schema change requires deletion.
 
 The baseline bootstraps _new_ spaces; it does not govern existing ones. For a
-space already in use, the Storyblok UI stays the source of truth and `yarn sync`
-pulls its schema. `setup:space` refuses a target holding stories outside the
-baseline set, so it cannot quietly overwrite a space in use; `--force` overrides
-that, and should not be habitual.
+space already in use, reconcile it against the committed schema through the
+CLI or Management API; do not pull schema from the Storyblok UI. `setup:space`
+refuses a target holding stories outside the baseline set, so it cannot quietly
+overwrite a space in use; `--force` overrides that, and should not be habitual.
 
 #### Smoke-testing a bootstrapped space
 

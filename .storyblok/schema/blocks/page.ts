@@ -1,7 +1,4 @@
-import {
-  defineBlock,
-  defineField,
-} from '@storyblok/schema';
+import { defineBlock, defineField } from '@storyblok/schema'
 
 export const pageBlock = defineBlock({
   name: 'page',
@@ -10,19 +7,12 @@ export const pageBlock = defineBlock({
   is_nestable: false,
   fields: [
     defineField('body', {
-      allow: [
-        'hero_section',
-        'text_section',
-        'faq_section',
-        'gallery_section',
-      ],
+      allow: ['hero_section', 'text_section', 'faq_section', 'gallery_section'],
       type: 'bloks',
     }),
     defineField('tab-seo', {
       display_name: 'SEO',
-      keys: [
-        'seo',
-      ],
+      keys: ['seo'],
       type: 'tab',
     }),
     defineField('seo', {
@@ -31,4 +21,4 @@ export const pageBlock = defineBlock({
       type: 'custom',
     }),
   ],
-});
+})

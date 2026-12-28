@@ -1,7 +1,4 @@
-import {
-  defineBlock,
-  defineField,
-} from '@storyblok/schema';
+import { defineBlock, defineField } from '@storyblok/schema'
 
 export const redirectsBlock = defineBlock({
   name: 'redirects',
@@ -10,10 +7,8 @@ export const redirectsBlock = defineBlock({
   is_nestable: false,
   fields: [
     defineField('entries', {
-      allow: [
-        'redirect',
-      ],
+      allow: ['redirect'],
       type: 'bloks',
     }),
   ],
-});
+})

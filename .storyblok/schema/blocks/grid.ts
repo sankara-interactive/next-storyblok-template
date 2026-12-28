@@ -1,7 +1,4 @@
-import {
-  defineBlock,
-  defineField,
-} from '@storyblok/schema';
+import { defineBlock, defineField } from '@storyblok/schema'
 
 export const gridBlock = defineBlock({
   name: 'grid',
@@ -12,4 +9,4 @@ export const gridBlock = defineBlock({
       type: 'bloks',
     }),
   ],
-});
+})
