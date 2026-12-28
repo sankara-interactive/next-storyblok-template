@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "smoke": "scripts/smoke-dev.sh",
     "check": "yarn format:check && yarn lint && yarn typecheck && yarn test && yarn types:check",
-    "sync": "storyblok storyblok types generate --target schema",
+    "sync": "storyblok types generate --target schema",
     "types:check": "node scripts/check-storyblok-types.mjs",
     "assets:unused": "node scripts/find-unused-assets.mjs",
     "scaffold": "node generators/cli.mjs",
