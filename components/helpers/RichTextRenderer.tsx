@@ -1,6 +1,6 @@
 import { StoryblokRichText, type StoryblokReactRichTextProps } from '@storyblok/react'
 import { ComponentPropsWithoutRef } from 'react'
-import type { StoryblokMultilink } from '@/.storyblok/types/storyblok'
+import type { MultilinkFieldValue } from '@storyblok/schema'
 import { Link } from '@/i18n/navigation'
 import { getHref } from '@/lib/getHref'
 import { StoryblokBlock } from '@/lib/storyblok'
@@ -16,7 +16,7 @@ function RichTextLink({ attrs, children }: StoryblokReactRichTextProps<'link'>) 
       linktype,
       cached_url: href ?? '',
       anchor: anchor ?? undefined,
-    } as StoryblokMultilink
+    } as MultilinkFieldValue
     return (
       <Link href={getHref(link)} target={target ?? undefined}>
         {children}

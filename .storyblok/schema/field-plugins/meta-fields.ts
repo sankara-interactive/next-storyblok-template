@@ -1,15 +1,10 @@
-import { defineFieldPlugin } from '@storyblok/schema';
+import { defineFieldPlugin } from '@storyblok/schema'
+import { z } from 'zod'
 
-// Placeholder: accepts any value. Replace `value` with a Standard Schema validator
-// (Zod, Valibot, ArkType, or hand-written) for the value this plugin stores.
-// Declare `plugin` if the plugin stores it (legacy plugins do).
 export const metaFieldsFieldPlugin = defineFieldPlugin({
   fieldType: 'meta-fields',
-  value: {
-    '~standard': {
-      version: 1,
-      vendor: 'storyblok-placeholder',
-      validate: (value: unknown) => ({ value }),
-    },
-  },
-});
+  value: z.object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+  }),
+})

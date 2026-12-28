@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Block } from '@/.storyblok/schema/schema'
 import { DATA_PREFIX } from './config'
 import { getStory } from './storyblok-api'
 
@@ -35,6 +36,6 @@ export function findRedirect(entries: RedirectEntry[], pathname: string): Redire
 
 /** Read at the 404 boundary only, so live pages never pay for the lookup. */
 export async function getRedirects(): Promise<RedirectEntry[]> {
-  const story = await getStory<{ entries?: unknown }>(`${DATA_PREFIX}/redirects`)
+  const story = await getStory<Block<'redirects'>>(`${DATA_PREFIX}/redirects`)
   return toRedirectEntries(story?.content?.entries)
 }

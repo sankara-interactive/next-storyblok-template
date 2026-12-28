@@ -1,4 +1,4 @@
-import type { StoryblokMultilink } from '@/.storyblok/types/storyblok'
+import type { MultilinkFieldValue } from '@storyblok/schema'
 import { Link } from '@/i18n/navigation'
 import { getHref } from '@/lib/getHref'
 import type { HTMLAttributes, ReactNode } from 'react'
@@ -8,7 +8,7 @@ export function SbLink({
   children,
   ...props
 }: {
-  link: StoryblokMultilink
+  link: MultilinkFieldValue
   children?: ReactNode
 } & Omit<HTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel'>) {
   return (

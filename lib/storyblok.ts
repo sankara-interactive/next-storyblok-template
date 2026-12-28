@@ -1,4 +1,5 @@
 import { env } from './env'
+import type { Schema } from '@/.storyblok/schema/schema'
 import page from '@/components/content_types/Page'
 import faq_item from '@/components/nestables/FaqItem'
 import faq_section from '@/components/nestables/FaqSection'
@@ -13,7 +14,7 @@ export const apiClient = createApiClient({
   accessToken: env.NEXT_PUBLIC_STORYBLOK_TOKEN,
   region: 'eu',
   inlineLinks: true
-})
+}).withTypes<Schema>()
 
 export const components = {
   page,

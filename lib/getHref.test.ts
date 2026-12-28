@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { StoryblokMultilink } from '@/.storyblok/types/storyblok'
+import type { MultilinkFieldValue } from '@storyblok/schema'
 import { getHref, hasLink } from './getHref'
 
-const link = (o: Partial<StoryblokMultilink>) => o as StoryblokMultilink
-const story = (o: Partial<StoryblokMultilink>) => link({ linktype: 'story', ...o })
+const link = (o: Partial<MultilinkFieldValue>) => o as MultilinkFieldValue
+const story = (o: Partial<MultilinkFieldValue>) => link({ linktype: 'story', ...o })
 
 describe('getHref', () => {
   it('resolves a story link by full_slug', () => {

@@ -5,7 +5,7 @@ import { DEFAULT_LOCALE, isPreview, LINKS_CACHE_TAG, STORYBLOK_CACHE_TAG, storyT
 import { env } from './env'
 import { apiClient } from './storyblok'
 import { createApiClient } from '@storyblok/api-client'
-import type { Story } from '@storyblok/react'
+import type { Schema } from '@/.storyblok/schema/schema'
 
 export type SbLink = { slug: string; is_folder: boolean }
 
@@ -32,7 +32,12 @@ const previewClient = createApiClient({
   retry: {
     limit: 10,
   },
-})
+}).withTypes<Schema>()
+
+type ApiStory = NonNullable<Awaited<ReturnType<typeof previewClient.stories.get>>['data']>['story']
+type StoryWithContent<T> = Omit<ApiStory, 'content'> & {
+  content: T
+}
 
 function isBuildPhase(): boolean {
   return process.env.NEXT_PHASE === 'phase-production-build'
@@ -97,7 +102,10 @@ function fetchPublishedStory(slug: string, language?: string) {
   )(slug, language)
 }
 
-export async function getStory<T>(slug: string, locale?: string): Promise<Story<T> | null> {
+export async function getStory<T>(
+  slug: string,
+  locale?: string
+): Promise<StoryWithContent<T> | null> {
   if (env.STORYBLOK_SKIP_FETCH) return null
   const { isEnabled: isDraft } = await draftMode()
   const version = resolveVersion(isDraft)
@@ -122,10 +130,10 @@ export async function getStory<T>(slug: string, locale?: string): Promise<Story<
 
       if (error || !data) throw error || new Error('Failed to fetch draft story')
 
-      return data.story
+      return data.story as StoryWithContent<T>
     }
 
-    return await fetchPublishedStory(slug, language)
+    return (await fetchPublishedStory(slug, language)) as StoryWithContent<T>
   } catch (error) {
     if (isStoryblokNotFound(error)) return null
     throw error

@@ -10,11 +10,11 @@ import { routableSlugs } from '@/lib/sitemap'
 import { isDataRoute } from '@/lib/storyblok-routes'
 import { routing } from '@/i18n/routing'
 import { setRequestLocale } from 'next-intl/server'
-import { PageStoryblok } from '@storyblok-schema-types'
+import { BlockStoryblok } from '@storyblok-schema-types'
 import { StoryblokBlock } from '@/lib/storyblok'
 import { LivePreviewStory } from '@storyblok/react'
 
-export type ContentType = PageStoryblok
+export type ContentType = BlockStoryblok<'page'>
 
 export const revalidate = 3600
 
@@ -41,9 +41,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const story = await getStory<ContentType>(slug, locale)
   if (!story) return {}
 
-  const seo = story.content.seo ?? {}
-  const title = seo.title || story.name
-  const description = seo.description || undefined
+  const seo = story.content.seo
+  const title = seo?.title || story.name
+  const description = seo?.description
   const canonicalPath = localePath(locale, slug)
 
   return {
