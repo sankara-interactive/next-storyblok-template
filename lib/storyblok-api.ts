@@ -71,19 +71,17 @@ export async function withTransientRetry<T>(fn: () => Promise<T>): Promise<T> {
 function fetchPublishedStory(slug: string, language?: string) {
   return unstable_cache(
     async (slug: string, language?: string) => {
-      const { data, error } = await withTransientRetry(() =>
-        apiClient.stories.get(slug, {
+      return withTransientRetry(async () => {
+        const { data, error } = await apiClient.stories.get(slug, {
           query: {
             version: 'published',
             resolve_links: 'url',
             ...(language ? { language } : {}),
           },
         })
-      )
-
-      if (error || !data) throw error || new Error('Failed to fetch published story')
-
-      return data.story
+        if (error || !data) throw error || new Error('Failed to fetch published story')
+        return data.story
+      })
     },
     undefined,
     { tags: [STORYBLOK_CACHE_TAG, storyTag(slug)], revalidate: DATA_REVALIDATE }
@@ -100,7 +98,7 @@ export async function getStory<T>(
   const language = resolveLanguage(locale)
   try {
     if (version === 'draft') {
-      const { data, error } = await memoizeDuringBuild(
+      const story = await memoizeDuringBuild(
         `storyblok-story-draft:${slug}:${language ?? 'default'}`,
         () =>
           withTransientRetry(async () => {
@@ -112,13 +110,12 @@ export async function getStory<T>(
                 ...(language ? { language } : {}),
               },
             })
-            return { data, error }
+            if (error || !data) throw error || new Error('Failed to fetch draft story')
+            return data.story
           })
       )
 
-      if (error || !data) throw error || new Error('Failed to fetch draft story')
-
-      return data.story as StoryWithContent<T>
+      return story as StoryWithContent<T>
     }
 
     return (await fetchPublishedStory(slug, language)) as StoryWithContent<T>
@@ -134,13 +131,11 @@ export function isStoryblokNotFound(error: unknown): boolean {
 
 const fetchLinks = unstable_cache(
   async () => {
-    const { data, error } = await withTransientRetry(() =>
-      apiClient.links.list({ query: { version: 'published' } })
-    )
-
-    if (error || !data) throw error
-
-    return data.links
+    return withTransientRetry(async () => {
+      const { data, error } = await apiClient.links.list({ query: { version: 'published' } })
+      if (error || !data) throw error || new Error('Failed to fetch links')
+      return data.links
+    })
   },
   undefined,
   { tags: [STORYBLOK_CACHE_TAG, LINKS_CACHE_TAG], revalidate: DATA_REVALIDATE }
