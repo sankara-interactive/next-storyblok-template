@@ -1,12 +1,13 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import {
   isLikelyPublishQuotaFailure,
   parseArgs,
   readLatestReport,
-  requireComponentsPushed,
+  pushAndVerifySchema,
   requireEmptySpace,
   requireFreshReport,
   requireSession,
@@ -279,39 +280,144 @@ describe('isLikelyPublishQuotaFailure', () => {
   })
 })
 
-describe('requireComponentsPushed', () => {
-  let exit: MockInstance<typeof process.exit>
-  let error: MockInstance<typeof console.error>
+describe('pushAndVerifySchema', () => {
+  const successfulPush = () => ({
+    status: 'SUCCESS',
+    summary: { schemaPushResults: { failed: 0 } },
+  })
+
+  it.each([
+    { status: 0, stdout: 'Summary: 11 unchanged\n' },
+    { status: 1, stdout: 'Summary: 2 removed, 11 unchanged\n' },
+  ])('accepts a matching schema and ignores remote-only entities', result => {
+    const push = vi.fn(successfulPush)
+    const diff = vi.fn(() => result)
+    pushAndVerifySchema('12345', { push, diff })
+    expect(push).toHaveBeenCalledWith('12345')
+    expect(diff).toHaveBeenCalledWith('12345')
+  })
+
+  it('refuses to proceed when the push report failed or is incomplete', () => {
+    const diff = vi.fn()
+    for (const report of [null, { status: 'FAILURE' }, { status: 'SUCCESS' }]) {
+      expect(() => pushAndVerifySchema('12345', { push: () => report, diff })).toThrow(
+        /Schema push did not succeed/
+      )
+    }
+    expect(diff).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { status: 1, stdout: 'Summary: 1 added, 2 removed, 10 unchanged\n' },
+    { status: 1, stdout: 'Summary: 1 changed, 10 unchanged\n' },
+    { status: 2, stdout: '' },
+    { status: 0, stdout: '' },
+  ])('refuses a failed or incomplete read-back', result => {
+    expect(() =>
+      pushAndVerifySchema('12345', { push: successfulPush, diff: () => result })
+    ).toThrow(/Schema read-back failed/)
+  })
+})
+
+describe('setup:space command', () => {
+  let dir: string
+  let script: string
 
   beforeEach(() => {
-    exit = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never)
-    error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-space-command-test-'))
+    script = path.resolve('scripts/setup-space.mjs')
+    fs.mkdirSync(path.join(dir, '.storyblok/stories/baseline'), { recursive: true })
+    fs.writeFileSync(
+      path.join(dir, '.storyblok/stories/baseline/home.json'),
+      JSON.stringify({ full_slug: 'home' })
+    )
+    fs.writeFileSync(
+      path.join(dir, 'yarn'),
+      `#!/usr/bin/env node
+const fs = require('node:fs')
+const path = require('node:path')
+const args = process.argv.slice(2)
+fs.appendFileSync(process.env.TEST_CALLS, JSON.stringify(args) + '\\n')
+if (args.includes('user')) {
+  console.log('currently logged in')
+} else if (args.includes('stories') && args.includes('pull')) {
+  const root = args[args.indexOf('--path') + 1]
+  const reports = path.join(root, 'reports', '12345')
+  fs.mkdirSync(reports, { recursive: true })
+  fs.writeFileSync(path.join(reports, 'storyblok-stories-pull-100.json'), '{"status":"SUCCESS"}')
+} else if (args.includes('push')) {
+  const reports = path.join(process.cwd(), '.storyblok/reports/12345')
+  fs.mkdirSync(reports, { recursive: true })
+  const schema = args.includes('schema')
+  const report = schema
+    ? { status: 'SUCCESS', summary: { schemaPushResults: { failed: 0 } } }
+    : { status: 'SUCCESS' }
+  fs.writeFileSync(path.join(reports, 'storyblok-' + (schema ? 'schema' : 'stories') + '-push-100.json'), JSON.stringify(report))
+} else if (args.includes('diff')) {
+  console.log(process.env.TEST_DIFF)
+  process.exitCode = process.env.TEST_DIFF.includes('added') ? 1 : 0
+}
+`,
+      { mode: 0o755 }
+    )
   })
 
   afterEach(() => {
-    vi.restoreAllMocks()
+    fs.rmSync(dir, { recursive: true, force: true })
   })
 
-  it('passes through when every baseline component is present in the pulled set, without a network call', () => {
-    const pulledComponentNames = () => ['page', 'text_section', 'redirects', 'redirect']
-    const baselineComponentNames = () => ['page', 'text_section']
+  function runSetup(summary: string) {
+    const calls = path.join(dir, 'calls')
+    const result = spawnSync(process.execPath, [script, '--space', '12345', '--yes'], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        PATH: `${dir}${path.delimiter}${process.env.PATH}`,
+        TEST_CALLS: calls,
+        TEST_DIFF: summary,
+      },
+    })
+    const commands: string[][] = fs
+      .readFileSync(calls, 'utf8')
+      .trim()
+      .split('\n')
+      .map(line => JSON.parse(line))
+    return { result, commands }
+  }
 
-    requireComponentsPushed('12345', { pulledComponentNames, baselineComponentNames })
-
-    expect(exit).not.toHaveBeenCalled()
+  it('pushes and verifies the schema before pushing stories', () => {
+    const { result, commands } = runSetup('Summary: 11 unchanged')
+    expect(result.status, result.stderr).toBe(0)
+    expect(commands.slice(2)).toEqual([
+      [
+        'storyblok',
+        'schema',
+        'push',
+        '.storyblok/schema/schema.ts',
+        '--space',
+        '12345',
+        '--no-write-components',
+      ],
+      [
+        'storyblok',
+        'schema',
+        'diff',
+        '--from',
+        '12345',
+        '--to',
+        '.storyblok/schema/schema.ts',
+        '--exit-code',
+      ],
+      ['storyblok', 'stories', 'push', '--from', 'baseline', '--space', '12345'],
+    ])
   })
 
-  it('fails when a baseline component is missing from the pulled set, without a network call', () => {
-    const pulledComponentNames = () => ['page']
-    const baselineComponentNames = () => ['page', 'text_section', 'redirects']
-
-    requireComponentsPushed('12345', { pulledComponentNames, baselineComponentNames })
-
-    expect(exit).toHaveBeenCalledWith(1)
-    expect(error.mock.calls[0][0]).toMatch(/missing from the space after push/)
-    expect(error.mock.calls[0][0]).toMatch(/- text_section/)
-    expect(error.mock.calls[0][0]).toMatch(/- redirects/)
-    expect(error.mock.calls[0][0]).not.toMatch(/- page/)
+  it('does not push stories if the schema read-back differs', () => {
+    const { result, commands } = runSetup('Summary: 1 added, 10 unchanged')
+    expect(result.status).toBe(1)
+    expect(result.stderr).toMatch(/Schema read-back failed/)
+    expect(commands.some(args => args.includes('stories') && args.includes('push'))).toBe(false)
   })
 })
 

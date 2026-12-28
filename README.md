@@ -191,13 +191,12 @@ Pattern redirects (`/blog/:slug*`) are developer territory — add a standard Ne
 To give a fresh Storyblok space this template's structure and demo content:
 
 ```sh
-yarn storyblok login -r eu   # choose "With email" — a personal access token will not work,
-                              # it 403s on /internal_tags, which components push/pull call unconditionally
+yarn storyblok login -r eu   # choose "With email"
 yarn setup:space --space <space-id> --yes
 ```
 
-This pushes the committed baseline from `.storyblok/components/baseline/` and
-`.storyblok/stories/baseline/`: a `page` content type with an SEO tab, the
+This pushes and verifies `.storyblok/schema/schema.ts`, then pushes the baseline
+stories from `.storyblok/stories/baseline/`: a `page` content type with an SEO tab, the
 section bloks (`hero_section`, `text_section`, `faq_section`, `gallery_section`),
 and the `data/redirects` global with one example entry.
 
@@ -206,9 +205,9 @@ day and the baseline holds four, so publishing by default would always fail the
 last one; `next dev` and preview hosts read drafts anyway. Add `--publish` on a
 space without that limit.
 
-The committed baseline and schema files remain authoritative after bootstrap.
-`components push` creates and updates but cannot delete; remove obsolete
-components with the Management API when a schema change requires deletion.
+The committed schema remains authoritative after bootstrap. Remote-only schema
+entities are left in place. The schema currently includes the Storyblok starter
+bloks (`feature`, `grid`, and `teaser`).
 
 The baseline bootstraps _new_ spaces; it does not govern existing ones. For a
 space already in use, reconcile it against the committed schema through the
@@ -241,10 +240,9 @@ Three similar names, three different jobs. They are not interchangeable:
 | `STORYBLOK_MANAGEMENT_TOKEN`     | direct Management API reads, and deletes | `.env`                                           |
 | `NEXT_PUBLIC_STORYBLOK_TOKEN`    | delivery reads from the app              | `.env`, validated by `lib/env.ts`                |
 
-The management token is a personal access token: fine for reading and deleting,
-but it cannot drive `components push`. Deleting a component is the one schema
-operation the CLI cannot do at all, which is why removing the starter bloks above
-is a manual step.
+The management token is a personal access token: fine for direct Management API
+operations, but it cannot drive `components push`. Schema push leaves remote-only
+entities alone by default; its `--delete` option explicitly removes them.
 
 Setting a bare `STORYBLOK_TOKEN` in `.env` does nothing — the CLI only reads it
 when `STORYBLOK_LOGIN` and `STORYBLOK_REGION` are set alongside it, and otherwise

@@ -21,17 +21,15 @@ key fails SILENTLY (no error, just no render).
 
 Schema is always authored in the repository, not in the Storyblok Block Library.
 Update the corresponding files under `.storyblok/schema/` first, then keep the
-bootstrap artifact and target space synchronized:
+baseline test fixture and target space synchronized:
 
-5. **Baseline schema**: add the component to
+5. **Baseline test fixture**: add the component to
    `.storyblok/components/baseline/components.baseline.json`, and add its name
    to the `component_whitelist` of every parent that may hold it (`page.body`
-   for a section).
-6. **Push**: `yarn storyblok components push <name> --from baseline --suffix
-baseline --space <id>`, once for the new blok and once for each changed
-   parent. Then `yarn schema:push` to synchronize the committed schema and
-   `yarn types:generate` to regenerate declarations. Verify the generated
-   output; the CLI reports "updated" for a blok it just created.
+   for a section). This fixture is not used to bootstrap schema.
+6. **Push**: `yarn schema:push` to synchronize the committed schema and
+   `yarn types:generate` to regenerate declarations. Verify the target space
+   and generated output.
 7. **Demo content**: add the blok to a story under
    `.storyblok/stories/baseline/` and push it **without `--publish`**
    (`yarn storyblok stories push --from baseline --space <id>`). Dev spaces

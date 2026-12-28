@@ -150,10 +150,10 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
 - `yarn schema:push` — validate and push the committed schema to Storyblok.
 - `yarn scaffold` — generate stubs for missing components (deliberate, separate).
 - `yarn setup:space --space <id> --yes` — bootstrap a **new** space from the
-  committed baseline (`.storyblok/{components,stories}/baseline/`). It refuses a
-  space holding stories outside that baseline; `--force` overrides. Never point it
-  at a space in use. Existing spaces are reconciled against the committed schema
-  through the CLI or Management API — this command does not govern them.
+  committed schema and `.storyblok/stories/baseline/`. It verifies schema read-back
+  and leaves remote-only schema entities intact. It refuses a space holding stories
+  outside the baseline; `--force` overrides. Never point it at a space in use.
+  Existing spaces are reconciled through the CLI or Management API.
 - Schema source of truth = the committed files under `.storyblok/schema/`.
   The Storyblok Block Library and Datasources UI are not authoritative. Push
   schema changes from the repository via `yarn schema:push` or the Management
@@ -166,10 +166,10 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   `NEXT_PUBLIC_STORYBLOK_TOKEN` is the delivery token the app reads via
   `lib/env.ts`. A lone `STORYBLOK_TOKEN` in `.env` does nothing: the CLI reads it
   only with `STORYBLOK_LOGIN` and `STORYBLOK_REGION` set too.
-- Agents: prefer the CLI for schema and content writes (it uses the session);
-  use the Management API for read-back verification and for deletes, which the
-  CLI cannot do — `components push` creates and updates only. Do not author
-  schema in the Storyblok UI. Not the Storyblok MCP.
+- Agents: prefer the CLI for schema and content writes (it uses the session).
+  `schema push` leaves remote-only entities intact unless `--delete` is explicitly
+  passed; `components push` creates and updates only. Do not author schema in the
+  Storyblok UI. Not the Storyblok MCP.
 - Verify server-side, not by exit status: the Storyblok CLI does not set a
   non-zero exit code on failure, and reports "Updated" for components it just
   created. Read the CLI's `reports/<space>/*.json` `status`, or pull and inspect.
