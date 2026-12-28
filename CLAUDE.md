@@ -88,9 +88,10 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   Zod), never `process.env` — one access pattern, `env.X`, always typed, so nothing
   needs narrowing at the call site. Build-time config that loads outside the Next
   bundle is the exception and must use `process.env` directly:
-  `next.config.mjs`, `storyblok.config.mjs`, `scripts/`. `NEXT_PUBLIC_STORYBLOK_TOKEN`,
-  `STORYBLOK_PREVIEW_TOKEN` and `API_SECRET` are required everywhere: a missing one
-  fails at boot naming the variable. `SITE_URL`, `SITE_NAME` and
+  `next.config.mjs`, `storyblok.config.ts`, `scripts/`. `NEXT_PUBLIC_STORYBLOK_TOKEN`,
+  `STORYBLOK_PREVIEW_TOKEN` and `API_SECRET` are required everywhere: a missing
+  one fails at boot naming the variable. `STORYBLOK_SPACE_ID` is optional for
+  the app and is used by CLI commands that target a configured space. `SITE_URL`, `SITE_NAME` and
   `STORYBLOK_WEBHOOK_SECRET` default outside production and are mandatory in it —
   the webhook secret because it cannot be known before a deploy exists, and a
   known default HMAC secret on a real host would let anyone forge a revalidation
@@ -144,9 +145,9 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   that a change lands on them before merging it here — the `sync-template`
   skill has the procedure. Site specifics belong in each site's repo, not this
   public one.
-- `yarn sync` — regenerate schema-aware TypeScript declarations after changing
-  the committed schema files. Commit the generated output; do not use it to
-  pull the schema from Storyblok.
+- `yarn types:generate` — regenerate schema-aware TypeScript declarations after
+  changing the committed schema files. Commit the generated output.
+- `yarn schema:push` — validate and push the committed schema to Storyblok.
 - `yarn scaffold` — generate stubs for missing components (deliberate, separate).
 - `yarn setup:space --space <id> --yes` — bootstrap a **new** space from the
   committed baseline (`.storyblok/{components,stories}/baseline/`). It refuses a
@@ -155,8 +156,8 @@ Next 16 (App Router, RSC) + Storyblok marketing-site template.
   through the CLI or Management API — this command does not govern them.
 - Schema source of truth = the committed files under `.storyblok/schema/`.
   The Storyblok Block Library and Datasources UI are not authoritative. Push
-  schema changes from the repository via the CLI or Management API, and use
-  `yarn sync` only to regenerate declarations.
+  schema changes from the repository via `yarn schema:push` or the Management
+  API, and use `yarn types:generate` only to regenerate declarations.
 - **Credentials, three of them, not interchangeable.** The CLI session
   (`storyblok login -r eu`, _email_ method) drives `components`/`stories`
   push and pull — a personal access token cannot, because those commands call

@@ -3,9 +3,7 @@ import { unstable_cache } from 'next/cache'
 import { draftMode } from 'next/headers'
 import { DEFAULT_LOCALE, isPreview, LINKS_CACHE_TAG, STORYBLOK_CACHE_TAG, storyTag } from './config'
 import { env } from './env'
-import { apiClient } from './storyblok'
-import { createApiClient } from '@storyblok/api-client'
-import type { Schema } from '@/.storyblok/schema/schema'
+import { apiClient, previewClient } from './storyblok'
 
 export type SbLink = { slug: string; is_folder: boolean }
 
@@ -23,16 +21,6 @@ export function resolveVersion(isDraft: boolean): 'draft' | 'published' {
 export function resolveLanguage(locale?: string): string | undefined {
   return locale && locale !== DEFAULT_LOCALE ? locale : undefined
 }
-
-const previewClient = createApiClient({
-  accessToken: env.STORYBLOK_PREVIEW_TOKEN,
-  region: 'eu',
-  inlineLinks: true,
-  rateLimit: 3,
-  retry: {
-    limit: 10,
-  },
-}).withTypes<Schema>()
 
 type ApiStory = NonNullable<Awaited<ReturnType<typeof previewClient.stories.get>>['data']>['story']
 type StoryWithContent<T> = Omit<ApiStory, 'content'> & {

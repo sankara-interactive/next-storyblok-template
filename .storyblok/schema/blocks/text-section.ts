@@ -1,5 +1,5 @@
 import { defineBlock, defineField } from '@storyblok/schema'
-import { headlineSchema, eyebrowSchema } from '../schared/fields'
+import { headlineSchema, eyebrowSchema } from '../schared/fields.ts'
 
 export const textSectionBlock = defineBlock({
   name: 'text_section',

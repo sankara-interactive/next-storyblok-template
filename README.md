@@ -43,8 +43,9 @@ STORYBLOK_WEBHOOK_SECRET=<storyblok-webhook-signing-secret>
 validated on startup by `lib/env.ts` and required everywhere, so a missing one
 fails immediately and names itself rather than breaking a route later.
 
-`STORYBLOK_SPACE_ID` is not part of that validation — only the Storyblok CLI reads
-it, via `storyblok.config.mjs`. The app boots without it; `yarn sync` does not.
+`STORYBLOK_SPACE_ID` is optional for the app. The Storyblok CLI reads it via
+`storyblok.config.ts` for commands that target the configured space; pass an
+explicit `--space` when using commands such as `yarn setup:space`.
 
 `STORYBLOK_WEBHOOK_SECRET` is the exception: you cannot know it before deploying,
 since Storyblok needs a reachable URL first, so it falls back to a placeholder
@@ -77,12 +78,12 @@ yarn build
 - The committed files under `.storyblok/schema/` are the single source of truth
   for blocks, fields, field plugins, and datasources. The Storyblok Block
   Library and Datasources UI are not used to author or maintain schema.
-- Edit the schema files first, then use `yarn sync` to regenerate the
+- Edit the schema files first, then use `yarn types:generate` to regenerate the
   schema-aware TypeScript declarations. It does not pull the authoritative
   schema from Storyblok.
+- `yarn schema:push` — validate and push the committed schema to Storyblok.
 - `yarn scaffold` — generate code stubs for any components missing a file
-  (run after `yarn sync`; not part of it). Auto-detects the committed component
-  set under `.storyblok/components/` — no env var needed.
+  after schema generation; not part of it.
 
 ### 6. Quality checks
 
@@ -92,7 +93,7 @@ yarn build
   `yarn typecheck`, `yarn test`, `yarn types:check`.
 
 `yarn types:check` fails when the committed types under `.storyblok/types/` no
-longer match the committed component schemas — run `yarn sync` and commit the
+longer match the generated schema — run `yarn types:generate` and commit the
 result.
 
 CI additionally runs a production build without CMS access
@@ -302,7 +303,7 @@ Use these field names consistently across bloks:
 What still carries the template's identity after cloning:
 
 - `tsconfig.json` — the `@storyblok-schema-types` path holds the template's
-  space id. Point it at your space after the first `yarn sync`, then delete
+  space id. Point it at your space after the first `yarn types:generate`, then delete
   `.storyblok/components/294223376817452/` and `.storyblok/types/294223376817452/`.
 - `lib/config.ts` — `LOCALES` and `DEFAULT_LOCALE`; add a `messages/<locale>.json`
   per locale.

@@ -6,9 +6,12 @@ const { get, enable, redirect } = vi.hoisted(() => ({
   redirect: vi.fn(),
 }))
 vi.mock('@storyblok/api-client', () => ({
-  createApiClient: vi.fn(() => ({
-    stories: { get },
-  })),
+  createApiClient: vi.fn(() => {
+    const client = {
+      stories: { get },
+    }
+    return { ...client, withTypes: vi.fn(() => client) }
+  }),
 }))
 vi.mock('next/headers', () => ({ draftMode: async () => ({ enable, isEnabled: false }) }))
 vi.mock('next/navigation', async importOriginal => ({

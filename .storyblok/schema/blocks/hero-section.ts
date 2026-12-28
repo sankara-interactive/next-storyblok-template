@@ -1,5 +1,5 @@
 import { defineBlock, defineField } from '@storyblok/schema'
-import { eyebrowSchema, headlineSchema } from '../schared/fields'
+import { eyebrowSchema, headlineSchema } from '../schared/fields.ts'
 
 export const heroSectionBlock = defineBlock({
   name: 'hero_section',
@@ -8,7 +8,10 @@ export const heroSectionBlock = defineBlock({
   is_nestable: true,
   fields: [
     eyebrowSchema,
-    headlineSchema,
+    defineField('headline', {
+      ...headlineSchema,
+      required: true,
+    }),
     defineField('lead', {
       type: 'richtext',
     }),

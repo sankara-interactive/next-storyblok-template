@@ -5,7 +5,7 @@ import { env } from '@/lib/env'
 import { localePath } from '@/lib/locale'
 import { isStoryblokNotFound } from '@/lib/storyblok-api'
 import { isDataRoute } from '@/lib/storyblok-routes'
-import { apiClient } from '@/lib/storyblok'
+import { previewClient } from '@/lib/storyblok'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     return new Response('Invalid token', { status: 401 })
   }
 
-  const { data, error } = await apiClient.stories.get(slug, {
+  const { data, error } = await previewClient.stories.get(slug, {
     query: {
       version: 'draft',
       excluding_fields: 'body',

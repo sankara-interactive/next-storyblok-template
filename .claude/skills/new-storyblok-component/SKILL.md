@@ -16,7 +16,8 @@ key fails SILENTLY (no error, just no render).
    `StoryblokServerComponent`.
 3. **Registry**: add to `lib/storyblok.ts` `components: { ... }` with the key =
    the EXACT snake_case Storyblok technical name (e.g. `hero_section`).
-4. **Types**: run `yarn sync` so `<Name>Storyblok` exists; type the props with it.
+4. **Types**: run `yarn types:generate` so `BlockStoryblok` exists; type the
+   props with it.
 
 Schema is always authored in the repository, not in the Storyblok Block Library.
 Update the corresponding files under `.storyblok/schema/` first, then keep the
@@ -28,8 +29,9 @@ bootstrap artifact and target space synchronized:
    for a section).
 6. **Push**: `yarn storyblok components push <name> --from baseline --suffix
 baseline --space <id>`, once for the new blok and once for each changed
-   parent. Then `yarn sync` to regenerate declarations and verify the generated
-   output. The CLI reports "updated" for a blok it just created.
+   parent. Then `yarn schema:push` to synchronize the committed schema and
+   `yarn types:generate` to regenerate declarations. Verify the generated
+   output; the CLI reports "updated" for a blok it just created.
 7. **Demo content**: add the blok to a story under
    `.storyblok/stories/baseline/` and push it **without `--publish`**
    (`yarn storyblok stories push --from baseline --space <id>`). Dev spaces

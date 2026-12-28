@@ -2,6 +2,7 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 
@@ -12,29 +13,22 @@ const toPascalCase = name =>
     .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join('')
 
-function resolveSchemaPath() {
+async function loadSchema() {
   const arg = process.argv[2]
-  if (arg) return path.resolve(repoRoot, arg)
-
-  const base = path.join(repoRoot, '.storyblok', 'components')
-  const matches = fs.existsSync(base)
-    ? fs
-        .readdirSync(base)
-        .map(dir => path.join(base, dir, 'components.json'))
-        .filter(p => fs.existsSync(p))
-    : []
-
-  if (matches.length === 0) {
-    console.error('No .storyblok/components/<space>/components.json found. Run `yarn sync` first.')
-    process.exit(1)
+  if (arg) {
+    return JSON.parse(fs.readFileSync(path.resolve(repoRoot, arg), 'utf8'))
   }
-  if (matches.length > 1) {
-    console.warn(`Multiple component sets found using ${matches[0]}`)
-  }
-  return matches[0]
+
+  const schemaPath = path.join(repoRoot, '.storyblok', 'schema', 'schema.ts')
+  const { schema } = await import(pathToFileURL(schemaPath).href)
+  return Object.values(schema.blocks).map(block => ({
+    name: block.name,
+    is_nestable: block.is_nestable,
+    schema: Object.fromEntries(block.fields.map(field => [field.name, field])),
+  }))
 }
 
-const schema = JSON.parse(fs.readFileSync(resolveSchemaPath(), 'utf8'))
+const schema = await loadSchema()
 
 // Treat assets as videos only when Storyblok explicitly marks them as video files.
 const isImageAsset = field => field.type === 'asset' && !field.filetypes?.includes('videos')
@@ -51,7 +45,7 @@ const generateContent = componentSchema => {
   }))
   return fields
     .map(field => {
-      const f = `blok.${field.name}`
+      const f = `block.${field.name}`
       switch (field.type) {
         case 'text':
         case 'textarea': {
@@ -78,7 +72,7 @@ const generateContent = componentSchema => {
           return `{hasLink(${f}) && <SbLink link={${f}}>{/* label */}</SbLink>}`
         case 'bloks':
           return `{${f}?.map(nestedBlock => (
-            <StoryblokBlock blok={nestedBlock} key={nestedBlock._uid} />
+            <StoryblokBlock block={nestedBlock} key={nestedBlock._uid} />
           ))}`
         case 'tab':
         case 'section':
@@ -110,8 +104,9 @@ schema.forEach(componentSchema => {
   }
 
   const imports = [
-    `import { ${fieldTypes.has('bloks') ? 'StoryblokBlock, ' : ''}storyblokEditable } from '@storyblok/react'`,
-    `import { ${componentName}Storyblok } from '@storyblok-schema-types'`,
+    `import { storyblokEditable } from '@storyblok/react'`,
+    fieldTypes.has('bloks') && `import { StoryblokBlock } from '@/lib/storyblok'`,
+    `import type { BlockStoryblok } from '@storyblok-schema-types'`,
     hasImage && `import Image from 'next/image'`,
     fieldTypes.has('richtext') &&
       `import { RichTextRenderer } from '@/components/helpers/RichTextRenderer'`,
@@ -121,9 +116,9 @@ schema.forEach(componentSchema => {
 
   const component = `${imports.join('\n')}
 
-export default function ${componentName}({ blok }: { blok: ${componentName}Storyblok }) {
+export default function ${componentName}({ block }: { block: BlockStoryblok<'${componentSchema.name}'> }) {
   return (
-    <section {...storyblokEditable(blok)}>
+    <section {...storyblokEditable(block)}>
       <div>
         ${generateContent(componentSchema).join('\n        ')}
       </div>

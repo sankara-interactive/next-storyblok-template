@@ -192,8 +192,9 @@ Tasks:
 - [x] Define the `data/redirects` schema (source, destination, permanent) —
       documented in `README.md`.
 - [x] Define the `redirect` blok and `redirects` content type in the committed
-      `.storyblok/schema/` files, synchronize the target Storyblok space, then
-      run `yarn sync`. Needs a CLI session from `storyblok login -r eu` using
+      `.storyblok/schema/` files, synchronize the target Storyblok space with
+      `yarn schema:push`, then run `yarn types:generate`. Needs a CLI session
+      from `storyblok login -r eu` using
       the **email** method — a personal access token 403s on `/internal_tags`, which
       both `components pull` and `push` call unconditionally. A bare
       `STORYBLOK_TOKEN` in `.env` is ignored unless `STORYBLOK_LOGIN` and

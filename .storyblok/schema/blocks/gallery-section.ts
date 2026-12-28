@@ -1,5 +1,5 @@
 import { defineBlock, defineField } from '@storyblok/schema'
-import { headlineSchema } from '../schared/fields'
+import { headlineSchema } from '../schared/fields.ts'
 
 export const gallerySectionBlock = defineBlock({
   name: 'gallery_section',

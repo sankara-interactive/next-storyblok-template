@@ -5,13 +5,12 @@ import path from 'node:path'
 
 const root = process.cwd()
 const storyblokRoot = path.join(root, '.storyblok')
-const sourceComponents = path.join(storyblokRoot, 'components')
 const committedTypes = path.join(storyblokRoot, 'types')
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'storyblok-types-'))
 const spaceIds = fs
-  .readdirSync(sourceComponents, { withFileTypes: true })
+  .readdirSync(committedTypes, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
-  .filter(entry => fs.existsSync(path.join(sourceComponents, entry.name, 'components.json')))
+  .filter(entry => fs.existsSync(path.join(committedTypes, entry.name, 'storyblok-schema.d.ts')))
   .map(entry => entry.name)
 
 if (spaceIds.length !== 1) {
@@ -27,12 +26,31 @@ const filesBelow = directory =>
     .sort()
 
 try {
-  fs.cpSync(sourceComponents, path.join(temporaryRoot, 'components'), { recursive: true })
+  fs.cpSync(path.join(storyblokRoot, 'schema'), path.join(temporaryRoot, 'schema'), {
+    recursive: true,
+  })
+  fs.symlinkSync(
+    path.join(root, 'node_modules'),
+    path.join(temporaryRoot, 'node_modules'),
+    process.platform === 'win32' ? 'junction' : 'dir'
+  )
 
   const result = spawnSync(
     'yarn',
-    // Other generator options come from storyblok.config.mjs.
-    ['storyblok', 'types', 'generate', '--path', temporaryRoot, '--space', spaceIds[0]],
+    // Keep this invocation aligned with `yarn sync` in package.json. The
+    // temporary root also contains the committed schema so custom field
+    // plugins resolve exactly as they do from the repository root.
+    [
+      'storyblok',
+      'types',
+      'generate',
+      '--target',
+      'schema',
+      '--path',
+      temporaryRoot,
+      '--space',
+      spaceIds[0],
+    ],
     { cwd: root, encoding: 'utf8' }
   )
 

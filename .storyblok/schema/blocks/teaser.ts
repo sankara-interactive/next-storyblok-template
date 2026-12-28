@@ -1,5 +1,5 @@
 import { defineBlock } from '@storyblok/schema'
-import { headlineSchema } from '../schared/fields'
+import { headlineSchema } from '../schared/fields.ts'
 
 export const teaserBlock = defineBlock({
   name: 'teaser',
